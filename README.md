@@ -1,2 +1,18 @@
-# desesase-prediction
-desease prediction using symptoms 
+# Disease Prediction System 🏥
+
+## Description
+Predicts diseases based on user symptoms using Machine Learning.
+
+## Features
+- Symptom-based prediction
+- ML model integration
+- Easy-to-use interface
+
+## Tech Stack
+- Python
+- Scikit-learn
+- Pandas
+
+## How to Run
+pip install -r requirements.txt
+python app.py

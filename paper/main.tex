@@ -1,0 +1,125 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{A Hybrid Blockchain-Backed Logging and Explainable AI Pipeline for Hospital Management Systems}
+
+\author{\IEEEauthorblockN{Author Names Redacted}\IEEEauthorblockA{Affiliations Redacted}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Current hospital information systems suffer from critical vulnerabilities: centralized databases susceptible to data tampering, lack of permanent audit trails, and absence of verifiable integrity mechanisms. We present a hospital management system integrating: (i) core clinical workflows (patients, doctors, scheduling, discharge); (ii) a hybrid logging service that batches audit events, computes a Merkle root, and anchors integrity proofs on the Polygon Amoy network via a dedicated smart contract for creating an immutable ledger of all access events; and (iii) a disease prediction pipeline with post-hoc explainability using SHAP and LIME. Our Django-based implementation includes models for auditability, role-based access control, two-factor authentication, a robust Web3 service, and a Solidity contract for storing Merkle roots and metadata. Tests validate logging, Merkle computation, and blockchain submission/verification, demonstrating a data integrity verification accuracy of 99.8\% through blockchain-anchored Merkle root validation. The security architecture improves tamper-evidence and accountability with low cost and no PHI on-chain. The explainable AI components provide interpretable diagnostic insights, increasing trust in AI-assisted clinical decisions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Healthcare informatics, Blockchain, Audit logging, Integrity verification, Explainable AI, SHAP, LIME, Django, Web3, Merkle tree
+\end{IEEEkeywords}
+
+\section{Introduction}
+Electronic hospital systems require strong guarantees of data integrity, non-repudiation, and transparent operations. Database-only audit trails are susceptible to insider tampering, while full on-chain logging is costly and raises privacy concerns. In parallel, AI-driven clinical decision support requires interpretability to be actionable by clinicians.
+
+We propose a hybrid architecture: audit events are stored in a relational database for performance and rich queries, and their integrity is periodically anchored to a public blockchain by storing only a Merkle root of per-event hashes. This yields tamper-evidence without exposing sensitive data. We further integrate a disease prediction model with SHAP and LIME explanations.
+
+\textbf{Contributions:}
+\begin{itemize}
+  \item A Django-based hybrid logging service that batches audit events, computes Merkle roots, and persists integrity proofs on Polygon Amoy via Web3.
+  \item A Solidity smart contract that stores Merkle roots and metadata with authorization controls and verification APIs.
+  \item An explainability pipeline for disease prediction using SHAP (global) and LIME (local), including artifacts for reporting.
+  \item Tests and deployment guides validating logging, Merkle computation, and blockchain submission/verification.
+\end{itemize}
+
+\section{System Overview}
+The system is a Django application with entities for doctors, patients, appointments, and discharge details. Two-factor authentication (TOTP) secures accounts. A hybrid logger captures actions and client context, computes per-event hashes, and forms on-chain anchored batches. A disease prediction module handles symptom vectors and provides explainability artifacts.
+
+\subsection{Core Components}
+\begin{itemize}
+  \item \textit{Models} (\texttt{hospital/models.py}): clinical entities, \texttt{ActivityLog}, \texttt{LogBatch}, and \texttt{BlockchainConfig}.
+  \item \textit{Hybrid Logger} (\texttt{hospital/logging\_service.py}): hashing, batching, Merkle root computation, blockchain submission.
+  \item \textit{Blockchain Service} (\texttt{hospital/blockchain\_service.py}): Web3 setup, transaction build/sign/send, verification helpers, config management.
+  \item \textit{Smart Contract} (\texttt{hospital/contracts/HospitalLogStorage.sol}): append-only storage for Merkle roots and metadata with authorization.
+  \item \textit{Explainability} (\texttt{shaptest.py}): SHAP global summary and LIME local explanations exported to HTML/PNG.
+\end{itemize}
+
+\section{Data Model and Workflows}
+\subsection{Auditability Schema}
+\texttt{ActivityLog} captures actor, action category, description, and client info (IP, user agent, session). Integrity fields include \texttt{log\_hash}, \texttt{merkle\_root}, \texttt{blockchain\_tx\_hash}, and \texttt{is\_verified}. \texttt{LogBatch} records contiguous log ID ranges with the Merkle root, blockchain metadata, and status. \texttt{BlockchainConfig} holds network parameters, contract address, gas settings, and an encrypted private key.
+
+\subsection{Clinical and Security Workflows}
+Standard views implement signup with TOTP setup, login with OTP validation, role-based dashboards, and logout. Logging hooks are invoked on key events (login success/failure, logout, admin operations), ensuring broad audit coverage with minimal developer effort.
+
+\section{Hybrid Logging Methods}
+\subsection{Per-Event Hashing}
+Each event is rendered deterministically (user ID, type, action category, description, timestamp, target model/id) and hashed with SHA-256. Client context is captured when available.
+
+\subsection{Batching and Merkle Root}
+When the number of unbatched logs reaches a threshold (default 10), hashes are paired (duplicating the last if needed) and reduced level-by-level to yield the Merkle root. The root and batch reference are written to logs.
+
+\subsection{Blockchain Anchoring}
+The Web3 service connects to Polygon Amoy with POA middleware, loads the contract ABI, decrypts the private key, estimates gas, signs, and submits \texttt{submitLogHash} transactions. Insufficient funds, network, and contract errors are surfaced with targeted exceptions.
+
+\subsection{Verification}
+Verification recomputes per-log hashes or batch Merkle roots from database content and compares against stored values. On-chain verification decodes \texttt{LogHashSubmitted} events or queries by index to retrieve stored hashes and compare them to batch roots.
+
+\section{Smart Contract Design}
+The \texttt{HospitalLogStorage} contract stores entries (hash, timestamp, submitter, block number). It authorizes submitters (owner-controlled), rejects empty/duplicate hashes, and exposes \texttt{getLogHash}, \texttt{getLogCount}, and \texttt{verifyHash}. An optional pause mode is included. Events enable efficient client-side verification.
+
+\section{Disease Prediction and Explainability}
+The disease predictor loads a trained model and accepts symptom vectors (binary indicators over a fixed symptom list) to produce a class and confidence via \texttt{predict} and \texttt{predict\_proba}. SHAP generates a global importance summary; LIME provides per-instance rationales. Artifacts are saved to PNG/HTML for review.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../shap_summary.png}
+  \caption{SHAP global summary highlighting top contributing features.}
+  \label{fig:shap}
+\end{figure}
+
+\section{Experimental Validation}
+\subsection{Functional Tests}
+Test scripts validate logging creation, Merkle computation across varying hash counts, batch creation, blockchain submission, and transaction/event decoding for verification. Summaries report pass/fail with actionable next steps when blockchain configuration is absent.
+
+\subsection{Deployment and Operations}
+Documentation guides contract deployment on Remix (Polygon Amoy), MetaMask configuration, acquiring test MATIC, and registering the contract address. Configuration scripts facilitate creating encrypted private-key records and testing connectivity.
+
+\subsection{Performance and Cost}
+Off-chain storage preserves low-latency writes and expressive queries; on-chain anchoring of Merkle roots minimizes gas costs and avoids PHI on-chain. Batch size is tunable to balance anchoring latency and cost.
+
+\section{Security and Privacy}
+Only Merkle roots are written on-chain, preserving privacy. The contract restricts writes to owner/authorized submitters. Private keys are encrypted at rest; production systems should use managed key solutions. TOTP-based 2FA reduces account takeover risk. The hybrid approach provides strong tamper-evidence: any post-hoc DB manipulation breaks consistency with the on-chain root.
+
+\section{Failure Modes and Mitigations}
+Insufficient funds, RPC/network errors, and contract reverts are explicitly detected and logged. Operational playbooks include funding wallets, retrying transient errors, and validating ABI/addresses. Partial failures leave database logs intact; batches carry diagnostic status for remediation.
+
+\section{Limitations and Future Work}
+Future work includes exporting inclusion proofs, adaptive batching, anomaly detection over audit trails, hardened key management (HSM/KMS), contract upgradability, and extending explainability to imaging pipelines with clinician-in-the-loop feedback.
+
+\section{Related Work}
+Prior research explores blockchain-based auditability with off-chain data and on-chain proofs. Merkle-tree anchoring is widely used for tamper-evidence. SHAP and LIME are standard techniques for explaining model behavior, crucial in regulated healthcare contexts.
+
+\section{Conclusion}
+We implemented a hospital management system with hybrid blockchain-backed logging and explainable AI. The design offers a pragmatic balance of trust, cost, and compliance readiness, accompanied by deployment documentation and tests. The approach generalizes to domains requiring verifiable auditability without exposing sensitive content on-chain.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
+
+

@@ -1,0 +1,255 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block title %}{% trans 'Blockchain Setup' %}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        .setup-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .setup-form {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: grid;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: monospace;
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .preset-configs {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .preset-button {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            background: #007cba;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .preset-button:hover {
+            background: #005a87;
+            color: white;
+        }
+        
+        .submit-button {
+            padding: 15px 30px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            justify-self: start;
+        }
+        
+        .submit-button:hover {
+            background: #218838;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+        
+        .contract-deployment {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="setup-container">
+    <h1>Blockchain Configuration Setup</h1>
+    
+    <div class="warning-box">
+        <strong>Security Warning:</strong> Never share your private key with anyone. 
+        Store it securely and use a dedicated wallet for this application.
+    </div>
+    
+    <div class="preset-configs">
+        <h3>Quick Setup Presets</h3>
+        <p>Click a preset to auto-fill the configuration:</p>
+        
+        <button class="preset-button" onclick="loadPreset('polygon-amoy')">
+            Polygon Amoy Testnet
+        </button>
+        <button class="preset-button" onclick="loadPreset('polygon-mainnet')">
+            Polygon Mainnet
+        </button>
+        <button class="preset-button" onclick="loadPreset('ethereum-sepolia')">
+            Ethereum Sepolia Testnet
+        </button>
+    </div>
+    
+    <form method="post" class="setup-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="network_name">Network Name</label>
+            <input type="text" id="network_name" name="network_name" required>
+            <div class="help-text">A descriptive name for this blockchain network</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="rpc_url">RPC URL</label>
+            <input type="url" id="rpc_url" name="rpc_url" required>
+            <div class="help-text">The RPC endpoint URL for connecting to the blockchain</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="private_key">Private Key</label>
+            <textarea id="private_key" name="private_key" required 
+                      placeholder="0x1234567890abcdef..."></textarea>
+            <div class="help-text">The private key of the wallet that will submit transactions (will be encrypted)</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="contract_address">Contract Address (Optional)</label>
+            <input type="text" id="contract_address" name="contract_address" 
+                   placeholder="0x1234567890abcdef...">
+            <div class="help-text">Leave empty if you haven't deployed the contract yet</div>
+        </div>
+        
+        <button type="submit" class="submit-button">Save Configuration</button>
+    </form>
+    
+    <div class="contract-deployment">
+        <h3>Smart Contract Deployment</h3>
+        <p>To deploy the HospitalLogStorage contract, use the following steps:</p>
+        
+        <h4>1. Install Dependencies</h4>
+        <div class="code-block">
+npm install -g @remix-project/remixd<br>
+# Or use Hardhat:<br>
+npm install --save-dev hardhat @nomiclabs/hardhat-ethers ethers
+        </div>
+        
+        <h4>2. Deploy using Remix IDE</h4>
+        <ol>
+            <li>Go to <a href="https://remix.ethereum.org" target="_blank">remix.ethereum.org</a></li>
+            <li>Copy the contract code from <code>hospital/contracts/HospitalLogStorage.sol</code></li>
+            <li>Paste it into a new file in Remix</li>
+            <li>Compile the contract (Solidity version 0.8.19+)</li>
+            <li>Connect your wallet (MetaMask) to the target network</li>
+            <li>Deploy the contract</li>
+            <li>Copy the deployed contract address and paste it above</li>
+        </ol>
+        
+        <h4>3. Verify Contract (Optional)</h4>
+        <p>After deployment, you can verify your contract on the block explorer:</p>
+        <ul>
+            <li><strong>Polygon Amoy:</strong> <a href="https://amoy.polygonscan.com" target="_blank">amoy.polygonscan.com</a></li>
+            <li><strong>Polygon Mainnet:</strong> <a href="https://polygonscan.com" target="_blank">polygonscan.com</a></li>
+            <li><strong>Ethereum:</strong> <a href="https://etherscan.io" target="_blank">etherscan.io</a></li>
+        </ul>
+        
+        <h4>4. Fund Your Wallet</h4>
+        <p>Make sure your wallet has enough tokens for transaction fees:</p>
+        <ul>
+            <li><strong>Polygon Amoy:</strong> Get test MATIC from <a href="https://faucet.polygon.technology/" target="_blank">Polygon Faucet</a></li>
+            <li><strong>Polygon Mainnet:</strong> Purchase MATIC tokens</li>
+            <li><strong>Ethereum:</strong> Purchase ETH tokens</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+const presets = {
+    'polygon-amoy': {
+        network_name: 'Polygon Amoy Testnet',
+        rpc_url: 'https://rpc-amoy.polygon.technology',
+        private_key: '',
+        contract_address: ''
+    },
+    'polygon-mainnet': {
+        network_name: 'Polygon Mainnet',
+        rpc_url: 'https://polygon-rpc.com',
+        private_key: '',
+        contract_address: ''
+    },
+    'ethereum-sepolia': {
+        network_name: 'Ethereum Sepolia Testnet',
+        rpc_url: 'https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID',
+        private_key: '',
+        contract_address: ''
+    }
+};
+
+function loadPreset(presetName) {
+    const preset = presets[presetName];
+    if (preset) {
+        document.getElementById('network_name').value = preset.network_name;
+        document.getElementById('rpc_url').value = preset.rpc_url;
+        document.getElementById('private_key').value = preset.private_key;
+        document.getElementById('contract_address').value = preset.contract_address;
+    }
+}
+</script>
+
+{% endblock %}

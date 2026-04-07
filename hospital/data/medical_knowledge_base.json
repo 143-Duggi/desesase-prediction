@@ -1,0 +1,211 @@
+[
+  {
+    "disease": "Heart attack",
+    "overview": "A heart attack happens when blood flow to part of the heart muscle is severely reduced or blocked and needs urgent medical care.",
+    "precautions": [
+      "Seek emergency care immediately for chest pain, sweating, shortness of breath, or pain spreading to the jaw or arm.",
+      "Avoid heavy activity until a clinician evaluates the patient.",
+      "Keep a record of symptom onset time and any known cardiac history."
+    ],
+    "red_flags": [
+      "Chest pain",
+      "Shortness of breath",
+      "Sweating",
+      "Pain radiating to arm or jaw"
+    ]
+  },
+  {
+    "disease": "Pneumonia",
+    "overview": "Pneumonia is a lung infection that can cause cough, fever, chest discomfort, and breathing difficulty.",
+    "precautions": [
+      "Monitor fever and breathing closely.",
+      "Encourage fluids and rest unless otherwise advised by a doctor.",
+      "Seek prompt evaluation if breathlessness, bluish lips, or worsening fatigue appears."
+    ],
+    "red_flags": [
+      "Breathlessness",
+      "Chest pain",
+      "High fever",
+      "Blue lips"
+    ]
+  },
+  {
+    "disease": "Dengue",
+    "overview": "Dengue is a mosquito-borne viral illness that often causes fever, headache, body pain, and weakness.",
+    "precautions": [
+      "Maintain hydration with oral fluids unless vomiting is severe.",
+      "Seek urgent care if bleeding, severe abdominal pain, confusion, or persistent vomiting develops.",
+      "Avoid self-medicating with drugs that may increase bleeding risk unless prescribed."
+    ],
+    "red_flags": [
+      "Bleeding",
+      "Severe abdominal pain",
+      "Persistent vomiting",
+      "Drowsiness"
+    ]
+  },
+  {
+    "disease": "Malaria",
+    "overview": "Malaria can cause cyclic fever, chills, sweating, weakness, and may become serious without treatment.",
+    "precautions": [
+      "Arrange medical testing quickly if fever with chills is present.",
+      "Support hydration and rest while awaiting medical review.",
+      "Seek urgent care if confusion, jaundice, breathing trouble, or repeated vomiting occurs."
+    ],
+    "red_flags": [
+      "Confusion",
+      "Jaundice",
+      "Breathing trouble",
+      "Repeated vomiting"
+    ]
+  },
+  {
+    "disease": "Bronchial Asthma",
+    "overview": "Bronchial asthma causes airway narrowing that can trigger cough, wheeze, chest tightness, and shortness of breath.",
+    "precautions": [
+      "Use prescribed rescue inhalers exactly as directed by a clinician.",
+      "Avoid smoke, dust, strong odors, or known triggers.",
+      "Seek urgent care if speaking becomes difficult or inhaler relief is short-lived."
+    ],
+    "red_flags": [
+      "Severe breathlessness",
+      "Difficulty speaking",
+      "Blue lips",
+      "Chest tightness"
+    ]
+  },
+  {
+    "disease": "Common Cold",
+    "overview": "The common cold is usually a mild viral upper-respiratory illness with congestion, runny nose, cough, and throat irritation.",
+    "precautions": [
+      "Rest and maintain fluid intake.",
+      "Monitor for fever that persists or breathing symptoms that worsen.",
+      "Use good hand hygiene to reduce spread."
+    ],
+    "red_flags": [
+      "Breathing difficulty",
+      "High fever",
+      "Symptoms lasting unusually long"
+    ]
+  },
+  {
+    "disease": "Diabetes ",
+    "overview": "Diabetes involves persistently high blood sugar and may present with thirst, fatigue, increased urination, and weight changes.",
+    "precautions": [
+      "Monitor blood sugar if equipment is available.",
+      "Keep meals regular and stay hydrated.",
+      "Urgent review is needed for confusion, fainting, vomiting, or severe weakness."
+    ],
+    "red_flags": [
+      "Confusion",
+      "Severe weakness",
+      "Vomiting",
+      "Fainting"
+    ]
+  },
+  {
+    "disease": "Hypertension ",
+    "overview": "Hypertension is high blood pressure and may be silent, but severe cases can produce headache, chest discomfort, or dizziness.",
+    "precautions": [
+      "Recheck blood pressure if a monitor is available.",
+      "Reduce excess salt and avoid tobacco.",
+      "Seek emergency care for severe headache, chest pain, or neurologic symptoms."
+    ],
+    "red_flags": [
+      "Severe headache",
+      "Chest pain",
+      "Vision changes",
+      "Weakness on one side"
+    ]
+  },
+  {
+    "disease": "Migraine",
+    "overview": "Migraine is a neurologic headache syndrome that may include nausea, light sensitivity, and visual changes.",
+    "precautions": [
+      "Rest in a quiet, dark space if symptoms allow.",
+      "Track triggers such as missed meals, sleep disruption, or stress.",
+      "Urgent evaluation is needed for sudden severe headache, weakness, or speech trouble."
+    ],
+    "red_flags": [
+      "Sudden severe headache",
+      "Weakness",
+      "Speech trouble",
+      "Fever with stiff neck"
+    ]
+  },
+  {
+    "disease": "Urinary tract infection",
+    "overview": "A urinary tract infection can cause burning urination, urgency, lower abdominal pain, and foul-smelling urine.",
+    "precautions": [
+      "Increase fluids if not medically restricted.",
+      "Arrange clinical review for testing and treatment.",
+      "Seek urgent care for fever, flank pain, vomiting, or confusion."
+    ],
+    "red_flags": [
+      "Fever",
+      "Back or flank pain",
+      "Vomiting",
+      "Confusion"
+    ]
+  },
+  {
+    "disease": "Typhoid",
+    "overview": "Typhoid is a bacterial infection that can cause prolonged fever, abdominal discomfort, weakness, and appetite loss.",
+    "precautions": [
+      "Use safe fluids and food hygiene measures.",
+      "Maintain hydration and seek medical testing quickly.",
+      "Urgent review is needed for confusion, abdominal distension, or bleeding."
+    ],
+    "red_flags": [
+      "Confusion",
+      "Abdominal distension",
+      "Bleeding",
+      "Persistent high fever"
+    ]
+  },
+  {
+    "disease": "Jaundice",
+    "overview": "Jaundice is yellowing of the skin or eyes and can signal liver, bile duct, or blood-related problems that need medical evaluation.",
+    "precautions": [
+      "Arrange medical review, especially if urine is dark or appetite is poor.",
+      "Avoid alcohol and unprescribed supplements.",
+      "Seek urgent care for confusion, severe abdominal pain, or bleeding."
+    ],
+    "red_flags": [
+      "Confusion",
+      "Severe abdominal pain",
+      "Bleeding",
+      "Persistent vomiting"
+    ]
+  },
+  {
+    "disease": "hepatitis A",
+    "overview": "Hepatitis A is a viral liver infection that can cause fever, nausea, dark urine, and jaundice.",
+    "precautions": [
+      "Focus on hygiene and safe food and water practices.",
+      "Rest and hydrate unless a clinician advises otherwise.",
+      "Seek medical care for worsening weakness, dehydration, or jaundice."
+    ],
+    "red_flags": [
+      "Severe dehydration",
+      "Worsening jaundice",
+      "Confusion",
+      "Bleeding"
+    ]
+  },
+  {
+    "disease": "Tuberculosis",
+    "overview": "Tuberculosis can cause persistent cough, fever, weight loss, night sweats, and fatigue, and needs medical diagnosis and treatment.",
+    "precautions": [
+      "Arrange clinical evaluation and follow infection-control guidance.",
+      "Cover coughs and improve room ventilation.",
+      "Seek urgent care for coughing blood, severe breathing trouble, or marked weakness."
+    ],
+    "red_flags": [
+      "Coughing blood",
+      "Severe breathlessness",
+      "Weight loss",
+      "High fever"
+    ]
+  }
+]

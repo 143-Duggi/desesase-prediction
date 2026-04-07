@@ -1,0 +1,440 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block title %}{% trans 'Verify Blockchain Logs' %}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        .verification-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .verification-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .verification-card h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007cba;
+            padding-bottom: 10px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected {
+            background-color: #28a745;
+        }
+        
+        .status-disconnected {
+            background-color: #dc3545;
+        }
+        
+        .status-pending {
+            background-color: #ffc107;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007cba;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        
+        .batch-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .batch-table th,
+        .batch-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .batch-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .batch-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .action-button {
+            padding: 6px 12px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-verify {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-submit {
+            background-color: #007cba;
+            color: white;
+        }
+        
+        .btn-view {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #28a745;
+            transition: width 0.3s ease;
+        }
+        
+        .network-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+        }
+        
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="verification-dashboard">
+    <div class="verification-card">
+        <h3>
+            <span class="status-indicator {% if blockchain_connected %}status-connected{% else %}status-disconnected{% endif %}"></span>
+            Blockchain Connection
+        </h3>
+        
+        {% if blockchain_connected %}
+            <div class="network-info">
+                <strong>Connected to:</strong> {{ network_info.network }}<br>
+                <strong>Chain ID:</strong> {{ network_info.chain_id }}<br>
+                <strong>Latest Block:</strong> {{ network_info.latest_block }}<br>
+                <strong>Gas Price:</strong> {{ network_info.gas_price }} wei
+            </div>
+        {% else %}
+            <div class="alert alert-danger">
+                <strong>Connection Error:</strong> 
+                {% if blockchain_error %}
+                    {{ blockchain_error }}
+                {% else %}
+                    Unable to connect to blockchain network
+                {% endif %}
+            </div>
+            <a href="{% url 'admin:blockchain-setup' %}" class="action-button btn-submit">
+                Configure Blockchain
+            </a>
+        {% endif %}
+    </div>
+    
+    <div class="verification-card">
+        <h3>Verification Statistics</h3>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">{{ total_logs }}</span>
+                <span class="stat-label">Total Logs</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ blockchain_logs }}</span>
+                <span class="stat-label">On Blockchain</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ pending_logs }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ verification_percentage }}%"></div>
+        </div>
+        <p style="text-align: center; margin: 5px 0;">
+            {{ verification_percentage|floatformat:1 }}% of logs verified on blockchain
+        </p>
+        
+        {% if blockchain_connected %}
+            <button onclick="verifyAllPending()" class="action-button btn-verify" style="width: 100%; margin-top: 15px;">
+                Verify All Pending Batches
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="verification-card" style="grid-column: 1 / -1;">
+    <h3>Recent Log Batches</h3>
+    
+    <table class="batch-table">
+        <thead>
+            <tr>
+                <th>Batch ID</th>
+                <th>Created</th>
+                <th>Logs Count</th>
+                <th>Merkle Root</th>
+                <th>Blockchain Status</th>
+                <th>Transaction Hash</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="batches-table-body">
+            {% for batch in recent_batches %}
+            <tr id="batch-row-{{ batch.batch_id }}">
+                <td>{{ batch.batch_id }}</td>
+                <td>{{ batch.created_at|date:"M d, Y H:i" }}</td>
+                <td>{{ batch.get_log_count }}</td>
+                <td title="{{ batch.merkle_root }}">
+                    {{ batch.merkle_root|truncatechars:20 }}
+                </td>
+                <td>
+                    {% if batch.verification_status == "CONFIRMED" %}
+                        <span class="status-indicator status-connected"></span>Confirmed
+                    {% elif batch.blockchain_tx_hash %}
+                        <span class="status-indicator status-pending"></span>Pending
+                    {% else %}
+                        <span class="status-indicator status-disconnected"></span>Not Submitted
+                    {% endif %}
+                </td>
+                <td>
+                    {% if batch.blockchain_tx_hash %}
+                        <a href="https://amoy.polygonscan.com/tx/{{ batch.blockchain_tx_hash }}" 
+                           target="_blank" title="{{ batch.blockchain_tx_hash }}">
+                            {{ batch.blockchain_tx_hash|truncatechars:15 }}
+                        </a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not batch.blockchain_tx_hash %}
+                        <button onclick="submitBatch({{ batch.batch_id }})" 
+                                class="action-button btn-submit">
+                            Submit to Blockchain
+                        </button>
+                    {% elif batch.verification_status != "CONFIRMED" %}
+                        <button onclick="verifyBatch({{ batch.batch_id }})" 
+                                class="action-button btn-verify">
+                            Verify
+                        </button>
+                    {% endif %}
+                    
+                    <a href="{% url 'admin:hospital_logbatch_change' batch.batch_id %}" 
+                       class="action-button btn-view">
+                        View Details
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #666;">
+                    No log batches found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="message-container"></div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showMessage(message, isError = false) {
+    const container = document.getElementById('message-container');
+    const alertClass = isError ? 'alert-danger' : 'alert-success';
+    
+    container.innerHTML = `
+        <div class="alert ${alertClass}">
+            ${message}
+            <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; cursor: pointer;">×</button>
+        </div>
+    `;
+    
+    setTimeout(() => {
+        container.innerHTML = '';
+    }, 5000);
+}
+
+function verifyBatch(batchId) {
+    const row = document.getElementById(`batch-row-${batchId}`);
+    row.classList.add('loading');
+    
+    fetch('{% url "admin:verify-logs-ajax" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: `action=verify_batch&batch_id=${batchId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        row.classList.remove('loading');
+        
+        if (data.success) {
+            showMessage(data.message);
+            location.reload(); // Refresh to show updated status
+        } else {
+            showMessage(data.message, true);
+        }
+    })
+    .catch(error => {
+        row.classList.remove('loading');
+        showMessage('Error: ' + error.message, true);
+    });
+}
+
+function submitBatch(batchId) {
+    const row = document.getElementById(`batch-row-${batchId}`);
+    row.classList.add('loading');
+    
+    fetch('{% url "admin:verify-logs-ajax" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: `action=submit_batch&batch_id=${batchId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        row.classList.remove('loading');
+        
+        if (data.success) {
+            showMessage(data.message + (data.tx_hash ? ` (TX: ${data.tx_hash})` : ''));
+            location.reload(); // Refresh to show updated status
+        } else {
+            showMessage(data.message, true);
+        }
+    })
+    .catch(error => {
+        row.classList.remove('loading');
+        showMessage('Error: ' + error.message, true);
+    });
+}
+
+function verifyAllPending() {
+    const tableBody = document.getElementById('batches-table-body');
+    tableBody.classList.add('loading');
+    
+    fetch('{% url "admin:verify-logs-ajax" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: 'action=verify_all_pending'
+    })
+    .then(response => response.json())
+    .then(data => {
+        tableBody.classList.remove('loading');
+        
+        if (data.success) {
+            showMessage(data.message);
+            location.reload(); // Refresh to show updated status
+        } else {
+            showMessage(data.message, true);
+        }
+    })
+    .catch(error => {
+        tableBody.classList.remove('loading');
+        showMessage('Error: ' + error.message, true);
+    });
+}
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    location.reload();
+}, 30000);
+</script>
+
+{% endblock %}

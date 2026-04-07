@@ -1,0 +1,238 @@
+{
+  "medicines": [
+    {
+      "id": "paracetamol",
+      "name": "Paracetamol",
+      "generic_name": "Acetaminophen",
+      "indications": ["fever", "pain", "headache", "body ache"],
+      "keywords": ["viral fever", "influenza", "cold", "mild pain"],
+      "strengths": ["500 mg tablet", "650 mg tablet", "syrup"],
+      "suggestion_note": "Often used for fever and mild to moderate pain relief.",
+      "dosage": {
+        "adult": "500-1000 mg every 6-8 hours as needed.",
+        "weight_based_mg_per_kg": 15,
+        "max_daily_mg": 4000
+      },
+      "cautions": ["Avoid exceeding the total daily dose.", "Use caution in liver disease."],
+      "allergy_alerts": ["acetaminophen", "paracetamol"],
+      "interactions": [
+        {
+          "with": "warfarin",
+          "severity": "moderate",
+          "message": "Repeated high-dose use may increase anticoagulant effect; monitor INR."
+        }
+      ]
+    },
+    {
+      "id": "ibuprofen",
+      "name": "Ibuprofen",
+      "generic_name": "Ibuprofen",
+      "indications": ["pain", "inflammation", "fever", "musculoskeletal pain"],
+      "keywords": ["arthritis", "sprain", "injury", "back pain"],
+      "strengths": ["200 mg tablet", "400 mg tablet", "suspension"],
+      "suggestion_note": "Useful when inflammatory pain is present.",
+      "dosage": {
+        "adult": "200-400 mg every 6-8 hours with food.",
+        "weight_based_mg_per_kg": 10,
+        "max_daily_mg": 2400
+      },
+      "cautions": ["Use caution in kidney disease or gastritis.", "Avoid in active GI bleeding."],
+      "allergy_alerts": ["ibuprofen", "nsaid", "aspirin"],
+      "interactions": [
+        {
+          "with": "aspirin",
+          "severity": "moderate",
+          "message": "Concurrent use increases GI irritation and may reduce aspirin antiplatelet effect."
+        },
+        {
+          "with": "warfarin",
+          "severity": "high",
+          "message": "Combination increases bleeding risk and should be reviewed carefully."
+        }
+      ]
+    },
+    {
+      "id": "amoxicillin",
+      "name": "Amoxicillin",
+      "generic_name": "Amoxicillin",
+      "indications": ["bacterial infection", "respiratory infection", "throat infection", "sinusitis"],
+      "keywords": ["tonsillitis", "otitis", "strep", "chest infection"],
+      "strengths": ["250 mg capsule", "500 mg capsule", "suspension"],
+      "suggestion_note": "Common first-line antibiotic when bacterial infection is suspected.",
+      "dosage": {
+        "adult": "500 mg every 8 hours or 875 mg every 12 hours.",
+        "weight_based_mg_per_kg": 25,
+        "max_daily_mg": 3000
+      },
+      "cautions": ["Not useful for viral infections.", "Review for penicillin allergy."],
+      "allergy_alerts": ["penicillin", "amoxicillin", "beta-lactam"],
+      "interactions": [
+        {
+          "with": "warfarin",
+          "severity": "moderate",
+          "message": "May increase INR in some patients; monitor if used together."
+        }
+      ]
+    },
+    {
+      "id": "azithromycin",
+      "name": "Azithromycin",
+      "generic_name": "Azithromycin",
+      "indications": ["respiratory infection", "pneumonia", "sinusitis", "skin infection"],
+      "keywords": ["bronchitis", "atypical infection", "chest infection"],
+      "strengths": ["250 mg tablet", "500 mg tablet", "suspension"],
+      "suggestion_note": "Often selected for respiratory infections depending on local guidance.",
+      "dosage": {
+        "adult": "500 mg on day 1, then 250 mg daily for 4 days.",
+        "weight_based_mg_per_kg": 10,
+        "max_daily_mg": 500
+      },
+      "cautions": ["Use caution in prolonged QT or arrhythmia risk.", "Review liver status."],
+      "allergy_alerts": ["azithromycin", "macrolide"],
+      "interactions": [
+        {
+          "with": "amlodipine",
+          "severity": "low",
+          "message": "Monitor blood pressure and dizziness if the patient is sensitive to combined effects."
+        }
+      ]
+    },
+    {
+      "id": "cetirizine",
+      "name": "Cetirizine",
+      "generic_name": "Cetirizine",
+      "indications": ["allergic rhinitis", "urticaria", "itching", "allergy"],
+      "keywords": ["sneezing", "runny nose", "hives"],
+      "strengths": ["10 mg tablet", "syrup"],
+      "suggestion_note": "Helpful for common allergy symptoms with lower sedation than older antihistamines.",
+      "dosage": {
+        "adult": "10 mg once daily."
+      },
+      "cautions": ["May still cause drowsiness in some patients."],
+      "allergy_alerts": ["cetirizine", "antihistamine"],
+      "interactions": []
+    },
+    {
+      "id": "omeprazole",
+      "name": "Omeprazole",
+      "generic_name": "Omeprazole",
+      "indications": ["acidity", "gastritis", "gerd", "ulcer prophylaxis"],
+      "keywords": ["heartburn", "reflux", "stomach pain"],
+      "strengths": ["20 mg capsule", "40 mg capsule"],
+      "suggestion_note": "Can support acid suppression and GI protection where appropriate.",
+      "dosage": {
+        "adult": "20-40 mg once daily before meals."
+      },
+      "cautions": ["Review long-term need if used beyond acute care."],
+      "allergy_alerts": ["omeprazole", "ppi"],
+      "interactions": []
+    },
+    {
+      "id": "salbutamol",
+      "name": "Salbutamol",
+      "generic_name": "Albuterol",
+      "indications": ["wheezing", "bronchospasm", "asthma"],
+      "keywords": ["breathlessness", "shortness of breath", "cough"],
+      "strengths": ["100 mcg inhaler", "nebule"],
+      "suggestion_note": "Rescue bronchodilator option for wheeze or bronchospasm.",
+      "dosage": {
+        "adult": "1-2 inhalations every 4-6 hours as needed."
+      },
+      "cautions": ["May cause tremor or palpitations."],
+      "allergy_alerts": ["salbutamol", "albuterol"],
+      "interactions": []
+    },
+    {
+      "id": "metformin",
+      "name": "Metformin",
+      "generic_name": "Metformin",
+      "indications": ["type 2 diabetes", "hyperglycemia"],
+      "keywords": ["blood sugar", "diabetes", "glucose"],
+      "strengths": ["500 mg tablet", "850 mg tablet", "1000 mg tablet"],
+      "suggestion_note": "Foundational medicine for many type 2 diabetes care plans.",
+      "dosage": {
+        "adult": "500 mg once or twice daily with meals, titrate gradually."
+      },
+      "cautions": ["Review renal function before prescribing."],
+      "allergy_alerts": ["metformin"],
+      "interactions": []
+    },
+    {
+      "id": "amlodipine",
+      "name": "Amlodipine",
+      "generic_name": "Amlodipine",
+      "indications": ["hypertension", "angina"],
+      "keywords": ["high blood pressure", "bp"],
+      "strengths": ["5 mg tablet", "10 mg tablet"],
+      "suggestion_note": "Common option for blood pressure management.",
+      "dosage": {
+        "adult": "5 mg once daily, titrate based on blood pressure response."
+      },
+      "cautions": ["Watch for pedal edema or dizziness."],
+      "allergy_alerts": ["amlodipine"],
+      "interactions": []
+    },
+    {
+      "id": "aspirin",
+      "name": "Aspirin",
+      "generic_name": "Acetylsalicylic Acid",
+      "indications": ["antiplatelet therapy", "pain", "fever"],
+      "keywords": ["cardiac", "stroke prevention"],
+      "strengths": ["75 mg tablet", "150 mg tablet", "325 mg tablet"],
+      "suggestion_note": "Use case depends on whether the goal is pain relief or antiplatelet therapy.",
+      "dosage": {
+        "adult": "75-150 mg once daily for antiplatelet use, or as clinically indicated."
+      },
+      "cautions": ["Avoid in active bleeding or aspirin-sensitive asthma."],
+      "allergy_alerts": ["aspirin", "nsaid", "salicylate"],
+      "interactions": [
+        {
+          "with": "ibuprofen",
+          "severity": "moderate",
+          "message": "Ibuprofen may interfere with aspirin antiplatelet activity and raise GI irritation."
+        },
+        {
+          "with": "warfarin",
+          "severity": "high",
+          "message": "Markedly increased bleeding risk when combined with warfarin."
+        }
+      ]
+    },
+    {
+      "id": "warfarin",
+      "name": "Warfarin",
+      "generic_name": "Warfarin",
+      "indications": ["anticoagulation", "atrial fibrillation", "dvt prophylaxis"],
+      "keywords": ["blood thinner", "clot prevention"],
+      "strengths": ["1 mg tablet", "2 mg tablet", "5 mg tablet"],
+      "suggestion_note": "Included mainly for interaction screening support.",
+      "dosage": {
+        "adult": "Dose is individualized by INR and specialist guidance."
+      },
+      "cautions": ["Requires close INR monitoring."],
+      "allergy_alerts": ["warfarin"],
+      "interactions": [
+        {
+          "with": "paracetamol",
+          "severity": "moderate",
+          "message": "Repeated high-dose paracetamol may increase INR."
+        },
+        {
+          "with": "ibuprofen",
+          "severity": "high",
+          "message": "Bleeding risk is significantly increased with NSAID combination."
+        },
+        {
+          "with": "amoxicillin",
+          "severity": "moderate",
+          "message": "Antibiotic coadministration may alter INR response."
+        },
+        {
+          "with": "aspirin",
+          "severity": "high",
+          "message": "Concurrent anticoagulant and antiplatelet effect increases bleeding risk."
+        }
+      ]
+    }
+  ]
+}

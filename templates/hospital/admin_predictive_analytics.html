@@ -1,0 +1,271 @@
+{% extends 'hospital/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card shadow-sm rounded-lg analytics-card">
+        <div class="card-header bg-white border-0 py-3">
+            <div>
+                <h4 class="card-title mb-1"><i class="fas fa-brain text-primary me-2"></i>Predictive Analytics Module</h4>
+                <div class="text-muted small">Advanced ML signals for bed planning and post-discharge risk management.</div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="analytics-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Next Week Bed Occupancy Forecast</h6>
+                            <span class="text-muted small" id="occupancy-model-notes">{{analytics.occupancy.model_notes}}</span>
+                        </div>
+                        <div class="row g-3" id="occupancy-forecast-list">
+                            {% for day in analytics.occupancy.forecast %}
+                            <div class="col-md-6 col-xl-4">
+                                <div class="forecast-chip status-{{day.status|lower}}">
+                                    <div class="forecast-date">{{day.date}}</div>
+                                    <div class="forecast-value">{{day.occupied_beds}} / {{day.capacity}}</div>
+                                    <div class="forecast-meta">{{day.occupancy_rate}}% occupied</div>
+                                    <div class="forecast-badge">{{day.status}}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="analytics-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Patient Readmission Risk</h6>
+                            <span class="text-muted small" id="readmission-model-notes">{{analytics.readmission.model_notes}}</span>
+                        </div>
+                        <div id="readmission-risk-container">
+                        {% if analytics.readmission.patients %}
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Risk</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in analytics.readmission.patients %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{row.patient_name}}</div>
+                                            <div class="small text-muted">Released {{row.release_date}}</div>
+                                            <div class="small text-muted">{{row.reasons|join:", "}}</div>
+                                        </td>
+                                        <td>
+                                            <span class="risk-badge risk-{{row.risk_band|lower}}">{{row.risk_band}}</span>
+                                            <div class="small text-muted mt-1">{{row.risk_percent}}%</div>
+                                        </td>
+                                        <td class="small">{{row.recommended_action}}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-muted">Readmission risk will populate once discharge history is available.</div>
+                        {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .analytics-card:hover {
+        transform: none;
+    }
+
+    .analytics-panel {
+        background: linear-gradient(180deg, #fbfdff 0%, #f5f9fc 100%);
+        border: 1px solid rgba(13, 110, 253, 0.08);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        height: 100%;
+    }
+
+    .forecast-chip {
+        border-radius: 1rem;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        background: white;
+        height: 100%;
+    }
+
+    .forecast-chip.status-high {
+        border-color: #fca5a5;
+        background: #fff7f7;
+    }
+
+    .forecast-chip.status-watch {
+        border-color: #fcd34d;
+        background: #fffdf4;
+    }
+
+    .forecast-chip.status-stable {
+        border-color: #86efac;
+        background: #f7fff9;
+    }
+
+    .forecast-date {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-bottom: 0.35rem;
+    }
+
+    .forecast-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .forecast-meta {
+        color: #475569;
+        font-size: 0.92rem;
+    }
+
+    .forecast-badge {
+        display: inline-block;
+        margin-top: 0.65rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.06);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .risk-badge {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .risk-high {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .risk-moderate {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .risk-low {
+        background: #dcfce7;
+        color: #15803d;
+    }
+</style>
+
+<script>
+    (function () {
+        const apiUrl = "{% url 'predictive-analytics-api' %}";
+        const occupancyNotes = document.getElementById("occupancy-model-notes");
+        const occupancyList = document.getElementById("occupancy-forecast-list");
+        const readmissionNotes = document.getElementById("readmission-model-notes");
+        const readmissionContainer = document.getElementById("readmission-risk-container");
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function renderForecast(forecast) {
+            if (!Array.isArray(forecast) || !forecast.length) {
+                occupancyList.innerHTML = '<div class="col-12"><div class="text-muted">No occupancy forecast is available yet.</div></div>';
+                return;
+            }
+
+            occupancyList.innerHTML = forecast.map((day) => `
+                <div class="col-md-6 col-xl-4">
+                    <div class="forecast-chip status-${escapeHtml((day.status || "").toLowerCase())}">
+                        <div class="forecast-date">${escapeHtml(day.date)}</div>
+                        <div class="forecast-value">${escapeHtml(day.occupied_beds)} / ${escapeHtml(day.capacity)}</div>
+                        <div class="forecast-meta">${escapeHtml(day.occupancy_rate)}% occupied</div>
+                        <div class="forecast-badge">${escapeHtml(day.status)}</div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderReadmissions(patients) {
+            if (!Array.isArray(patients) || !patients.length) {
+                readmissionContainer.innerHTML = '<div class="text-muted">Readmission risk will populate once discharge history is available.</div>';
+                return;
+            }
+
+            readmissionContainer.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Patient</th>
+                                <th>Risk</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${patients.map((row) => `
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">${escapeHtml(row.patient_name)}</div>
+                                        <div class="small text-muted">Released ${escapeHtml(row.release_date)}</div>
+                                        <div class="small text-muted">${escapeHtml((row.reasons || []).join(", "))}</div>
+                                    </td>
+                                    <td>
+                                        <span class="risk-badge risk-${escapeHtml((row.risk_band || "").toLowerCase())}">${escapeHtml(row.risk_band)}</span>
+                                        <div class="small text-muted mt-1">${escapeHtml(row.risk_percent)}%</div>
+                                    </td>
+                                    <td class="small">${escapeHtml(row.recommended_action)}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function refreshAnalytics() {
+            try {
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    cache: "no-store"
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const analytics = await response.json();
+                occupancyNotes.textContent = analytics?.occupancy?.model_notes || "";
+                readmissionNotes.textContent = analytics?.readmission?.model_notes || "";
+                renderForecast(analytics?.occupancy?.forecast || []);
+                renderReadmissions(analytics?.readmission?.patients || []);
+            } catch (error) {
+                console.warn("Predictive analytics refresh failed.", error);
+            }
+        }
+
+        window.addEventListener("focus", refreshAnalytics);
+        document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) {
+                refreshAnalytics();
+            }
+        });
+
+        setInterval(refreshAnalytics, 30000);
+    })();
+</script>
+{% endblock content %}

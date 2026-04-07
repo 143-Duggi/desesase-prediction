@@ -1,0 +1,386 @@
+{% extends base_template %}
+{% block content %}
+<section class="emergency-shell">
+  <div class="container py-5">
+    <div class="emergency-hero">
+      <div>
+        <span class="eyebrow text-danger">Emergency Module</span>
+        <h1>One-click SOS with live response tracking</h1>
+        <p>Capture location, route the alert, show nearby hospital guidance, and keep status updates visible in real time.</p>
+      </div>
+      <button id="sosButton" class="sos-button" {% if not request.user.is_authenticated %}data-login-required="true"{% endif %}>
+        <span class="sos-icon">SOS</span>
+        <span>Trigger Emergency</span>
+      </button>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} mt-4">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="row g-4 mt-1">
+      <div class="col-lg-4">
+        <div class="panel-card h-100">
+          <h3><i class="fas fa-location-dot me-2 text-danger"></i>Live Alert Status</h3>
+          <div id="statusPanel" class="status-box">
+            {% if active_alert %}
+              <div class="status-pill">{{ active_alert.status }}</div>
+              <p><strong>Location:</strong> {{ active_alert.location }}</p>
+              <p><strong>Nearest hospital:</strong> {{ active_alert.nearest_hospital|default:'Waiting for GPS' }}</p>
+              <p><strong>Latest update:</strong> {{ active_alert.notes|default:'Admin response pending.' }}</p>
+            {% else %}
+              <div class="status-pill bg-secondary">Standby</div>
+              <p>No active emergency yet. Press SOS to alert admin immediately.</p>
+            {% endif %}
+          </div>
+
+          <div class="contact-shortcuts">
+            <div>
+              <span>Ambulance</span>
+              <strong>{{ ambulance_number }}</strong>
+            </div>
+            <div>
+              <span>Hospital Desk</span>
+              <strong>{{ hospital_number }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel-card h-100">
+          <h3><i class="fas fa-address-book me-2 text-primary"></i>Emergency Contacts</h3>
+          {% if request.user.is_authenticated %}
+            <form method="post" class="row g-3">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="save_contact">
+              <div class="col-12">
+                <label class="form-label">Name</label>
+                {{ contact_form.name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Relation</label>
+                {{ contact_form.relation }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                {{ contact_form.phone }}
+              </div>
+              <div class="col-12 form-check ms-1">
+                {{ contact_form.is_primary }}
+                <label class="form-check-label ms-2">Set as primary contact</label>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-outline-primary">Save Contact</button>
+              </div>
+            </form>
+          {% else %}
+            <p class="text-muted">Log in to attach family or caregiver contacts to SOS alerts.</p>
+          {% endif %}
+
+          <div class="saved-contact-list mt-4">
+            {% for contact in contacts %}
+              <div class="saved-contact">
+                <div>
+                  <strong>{{ contact.name }}</strong>
+                  <div class="text-muted small">{{ contact.relation }} · {{ contact.phone }}</div>
+                </div>
+                {% if contact.is_primary %}
+                  <span class="badge bg-danger-subtle text-danger">Primary</span>
+                {% endif %}
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">{{ family_help_text }}</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel-card h-100">
+          <h3><i class="fas fa-heart-pulse me-2 text-success"></i>AI Emergency Detection</h3>
+          <p class="text-muted">Demo vitals monitor for viva presentation. Critical values trigger an emergency alert automatically.</p>
+          <div class="row g-2">
+            <div class="col-6"><input id="heartRate" class="form-control" type="number" placeholder="Heart rate"></div>
+            <div class="col-6"><input id="spo2" class="form-control" type="number" placeholder="SpO2"></div>
+            <div class="col-6"><input id="systolic" class="form-control" type="number" placeholder="Systolic"></div>
+            <div class="col-6"><input id="diastolic" class="form-control" type="number" placeholder="Diastolic"></div>
+          </div>
+          <button id="vitalsCheckBtn" class="btn btn-success mt-3">Run Vital Check</button>
+          <div id="vitalsResult" class="vitals-result mt-3">No AI emergency check performed yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card mt-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <h3 class="mb-0"><i class="fas fa-truck-medical me-2 text-danger"></i>Recent Emergency Timeline</h3>
+        <span class="text-muted">Patient details, time, and response status are stored automatically.</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Trigger</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Nearest Hospital</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alert in recent_alerts %}
+              <tr>
+                <td>{{ alert.created_at|date:"d M Y, H:i" }}</td>
+                <td>{{ alert.trigger_source }}</td>
+                <td><span class="badge bg-danger-subtle text-danger">{{ alert.status }}</span></td>
+                <td>{{ alert.location }}</td>
+                <td>{{ alert.nearest_hospital|default:'Pending GPS' }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">No alerts recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .emergency-shell {
+    min-height: 100vh;
+    padding-top: {% if base_template == 'hospital/homebase.html' %}76px{% else %}12px{% endif %};
+    background:
+      radial-gradient(circle at top right, rgba(239, 68, 68, 0.16), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(248, 113, 113, 0.12), transparent 28%),
+      #fff7f7;
+  }
+  .emergency-hero,
+  .panel-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 28px;
+    border: 1px solid rgba(248, 113, 113, 0.18);
+    box-shadow: 0 18px 48px rgba(127, 29, 29, 0.08);
+  }
+  .emergency-hero {
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .emergency-hero h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 0.75rem;
+  }
+  .panel-card {
+    padding: 1.5rem;
+  }
+  .sos-button {
+    min-width: 190px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    padding: 1rem 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 18px 35px rgba(220, 38, 38, 0.28);
+  }
+  .sos-icon {
+    width: 54px;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .status-box {
+    background: linear-gradient(180deg, #fff1f2, #ffffff);
+    border-radius: 22px;
+    padding: 1rem;
+    border: 1px solid #fecdd3;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+  }
+  .contact-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .contact-shortcuts div,
+  .saved-contact {
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 0.95rem 1rem;
+  }
+  .contact-shortcuts span {
+    display: block;
+    color: #64748b;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+  .saved-contact-list {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .saved-contact {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+  }
+  .vitals-result {
+    border-radius: 18px;
+    background: #f8fafc;
+    padding: 1rem;
+    min-height: 80px;
+  }
+  @media (max-width: 767.98px) {
+    .contact-shortcuts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const sosButton = document.getElementById('sosButton');
+    const statusPanel = document.getElementById('statusPanel');
+    const vitalsButton = document.getElementById('vitalsCheckBtn');
+    const vitalsResult = document.getElementById('vitalsResult');
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    function updateStatusPanel(data) {
+      statusPanel.innerHTML = `
+        <div class="status-pill">${data.status || 'Pending'}</div>
+        <p><strong>Nearest hospital:</strong> ${data.nearest_hospital || 'Detecting location'}</p>
+        <p><strong>Latest update:</strong> ${data.notes || 'Response team notified.'}</p>
+        <p class="mb-0"><strong>Time:</strong> ${data.created_at || 'Just now'}</p>
+      `;
+    }
+
+    async function withLocation(handler) {
+      if (!navigator.geolocation) {
+        handler({ latitude: '', longitude: '', location: 'Location unavailable' });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          handler({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            location: `Lat ${position.coords.latitude.toFixed(4)}, Lng ${position.coords.longitude.toFixed(4)}`
+          });
+        },
+        function () {
+          handler({ latitude: '', longitude: '', location: 'Location permission denied' });
+        }
+      );
+    }
+
+    if (sosButton) {
+      sosButton.addEventListener('click', function () {
+        if (sosButton.dataset.loginRequired === 'true') {
+          window.location.href = '/patientlogin';
+          return;
+        }
+        withLocation(async function (coords) {
+          const formData = new FormData();
+          formData.append('latitude', coords.latitude);
+          formData.append('longitude', coords.longitude);
+          formData.append('location', coords.location);
+          formData.append('trigger_source', 'Manual SOS');
+
+          const response = await fetch("{% url 'trigger-emergency' %}", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: formData
+          });
+          const data = await response.json();
+          if (data.status === 'Alert Sent') {
+            updateStatusPanel({
+              status: data.status,
+              notes: `Assigned doctor: ${data.assigned_doctor}`,
+              nearest_hospital: data.nearest_hospital,
+              created_at: 'Just now'
+            });
+          }
+        });
+      });
+    }
+
+    if (vitalsButton) {
+      vitalsButton.addEventListener('click', function () {
+        {% if not request.user.is_authenticated %}
+        window.location.href = '/patientlogin';
+        return;
+        {% endif %}
+        withLocation(async function (coords) {
+          const payload = {
+            heart_rate: document.getElementById('heartRate').value,
+            spo2: document.getElementById('spo2').value,
+            systolic: document.getElementById('systolic').value,
+            diastolic: document.getElementById('diastolic').value,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            location: coords.location
+          };
+          const response = await fetch("{% url 'emergency-vitals-check-api' %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          vitalsResult.textContent = data.message || 'Vitals processed.';
+          if (data.alert_triggered) {
+            updateStatusPanel({
+              status: 'AI Vital Monitor',
+              notes: (data.reasons || []).join(', '),
+              nearest_hospital: 'Nearest hospital matched from live location',
+              created_at: 'Just now'
+            });
+          }
+        });
+      });
+    }
+
+    {% if request.user.is_authenticated %}
+      setInterval(async function () {
+        const response = await fetch("{% url 'emergency-status-api' %}");
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.active) {
+          updateStatusPanel(data);
+        }
+      }, 15000);
+    {% endif %}
+  });
+</script>
+{% endblock %}

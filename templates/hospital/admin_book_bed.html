@@ -1,0 +1,139 @@
+{% extends 'hospital/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Admin Bed Booking</h3>
+            <p class="text-muted mb-0">Reserve beds for patients directly from the admin panel.</p>
+        </div>
+        <div class="availability-pill">
+            <span class="availability-count">{{ available_beds_count }}</span>
+            <span class="availability-label">Beds Available</span>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags != 'success' %}
+            <div class="alert alert-{{ message.tags|default:'info' }} shadow-sm">{{ message }}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">Book a Bed</h5>
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-12">
+                            <label class="form-label">Patient</label>
+                            {{ booking_form.patient }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Available Bed</label>
+                            {{ booking_form.bed }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Number of Days</label>
+                            {{ booking_form.requested_days }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-bed me-2"></i>Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">Current Bed Reservations</h5>
+                    {% if booked_beds %}
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Bed</th>
+                                        <th>Patient</th>
+                                        <th>Booked From</th>
+                                        <th>Booked Until</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bed in booked_beds %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ bed.bed_number }}</div>
+                                            <div class="small text-muted">{{ bed.ward_name }}</div>
+                                        </td>
+                                        <td>
+                                            {% if bed.current_patient %}
+                                                {{ bed.current_patient.get_name }}
+                                            {% else %}
+                                                <span class="text-muted">Unassigned</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ bed.booked_from|default:"-" }}</td>
+                                        <td>{{ bed.booked_until|default:"-" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state text-muted">No beds are booked right now.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .availability-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 999px;
+        padding: 0.8rem 1.1rem;
+    }
+
+    .availability-count {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        line-height: 1;
+    }
+
+    .availability-label {
+        color: #475569;
+        font-weight: 600;
+    }
+
+    #id_patient, #id_bed, #id_requested_days {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 0.8rem 0.9rem;
+    }
+
+    .empty-state {
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+        background: #f8fafc;
+    }
+</style>
+{% endblock content %}

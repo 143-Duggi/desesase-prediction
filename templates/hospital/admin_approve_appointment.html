@@ -1,0 +1,45 @@
+{% extends 'hospital/admin_base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Pending Appointments</h4>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appointment in appointments %}
+            <tr>
+              <td>{{ appointment.patientName }}</td>
+              <td>Dr. {{ appointment.doctorName }}</td>
+              <td>{{ appointment.description }}</td>
+              <td>{{ appointment.appointmentDate }}</td>
+              <td>
+                <a href="{% url 'approve-appointment' appointment.id %}" class="btn btn-sm btn-success">Approve</a>
+                <a href="{% url 'reject-appointment' appointment.id %}" class="btn btn-sm btn-danger">Reject</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted">No pending appointments.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

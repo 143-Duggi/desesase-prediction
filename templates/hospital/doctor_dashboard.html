@@ -1,0 +1,117 @@
+{% extends 'hospital/doctor_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container py-4">
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100"><div class="card-body"><h5>Patients</h5><h2>{{ patientcount }}</h2></div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100"><div class="card-body"><h5>Appointments</h5><h2>{{ appointmentcount }}</h2></div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100"><div class="card-body"><h5>Discharged Patients</h5><h2>{{ patientdischarged }}</h2></div></div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <a href="/help-center" class="doctor-panel text-decoration-none">
+        <div>
+          <span class="panel-label">Help</span>
+          <h5>Support chatbot and ticket follow-up</h5>
+          <p class="mb-0">Active tickets: {{ supportticketcount }}</p>
+        </div>
+        <i class="fas fa-life-ring panel-icon"></i>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a href="/emergency" class="doctor-panel doctor-panel-danger text-decoration-none">
+        <div>
+          <span class="panel-label">Emergency</span>
+          <h5>Review live emergency escalations</h5>
+          <p class="mb-0">Open alerts: {{ emergencyalertcount }}</p>
+        </div>
+        <i class="fas fa-triangle-exclamation panel-icon"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Recent Appointments</h4>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Prescription</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a,p in appointments %}
+            <tr>
+              <td>{{ a.patientName }}</td>
+              <td>{{ a.description }}</td>
+              <td>{{ a.appointmentDate }}</td>
+              <td>
+                {% if a.performance_record %}
+                <span class="badge bg-info text-dark">Finalized</span>
+                {% elif a.prescription or a.diagnosis or a.consultation_notes %}
+                <span class="badge bg-warning text-dark">Saved draft</span>
+                {% else %}
+                <span class="text-muted">Pending finalization</span>
+                {% endif %}
+              </td>
+              <td><a href="{% url 'doctor-complete-appointment' a.id %}" class="btn btn-sm btn-outline-primary">{% if a.performance_record %}View{% else %}Open{% endif %}</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted">No appointments available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .doctor-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  .doctor-panel-danger {
+    background: linear-gradient(135deg, #fff1f2, #ffffff);
+    border-color: #fecdd3;
+    color: #b91c1c;
+  }
+  .panel-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+  }
+  .panel-icon {
+    font-size: 1.8rem;
+  }
+</style>
+
+{% endblock content %}

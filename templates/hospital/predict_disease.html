@@ -1,0 +1,971 @@
+{% extends 'hospital/homebase.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .prediction-section {
+        min-height: 80vh;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9));
+        padding: 4rem 6rem;
+    }
+
+    .prediction__container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .prediction__title {
+        font-size: 2.5rem;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        color: #1a1a1a;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .prediction__subtitle {
+        font-size: 1.25rem;
+        line-height: 1.6;
+        color: #666;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .vitals-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .vital-card {
+        position: relative;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .vital-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .vital-loading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        z-index: 2;
+    }
+
+    .vital-icon {
+        font-size: 2rem;
+        color: #0d6efd;
+        margin-bottom: 1rem;
+    }
+
+    .vital-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .vital-label {
+        font-size: 1rem;
+        color: #666;
+    }
+
+    .vital-error {
+        color: #856404;
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        padding: 0.5rem;
+        border-radius: 5px;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .progress-bar {
+        height: 3px;
+        background: #0d6efd;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        transition: width 0.1s linear;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+    }
+
+    .btn-get-vitals {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #20c997 0%, #198754 100%);
+        border: none;
+        box-shadow: 0 4px 6px rgba(32, 201, 151, 0.2);
+    }
+
+    .btn-get-vitals:hover {
+        background: linear-gradient(135deg, #198754 0%, #157347 100%);
+        box-shadow: 0 6px 8px rgba(32, 201, 151, 0.3);
+    }
+
+    .btn-predict {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border: none;
+        box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+    }
+
+    .btn-predict:hover {
+        background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+        box-shadow: 0 6px 8px rgba(13, 110, 253, 0.3);
+    }
+
+    .results-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-top: 2rem;
+    }
+
+    /* Select2 Custom Styling */
+    .select2-container--bootstrap-5 .select2-selection {
+        min-height: 50px;
+        padding: 0.5rem;
+        font-size: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background-color: #fff;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--multiple {
+        padding: 5px 8px;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
+        background-color: #0d6efd;
+        color: #fff;
+        border: none;
+        border-radius: 20px;
+        padding: 4px 12px;
+        margin: 4px;
+        font-size: 0.9rem;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection__choice__remove {
+        color: #fff !important;
+        margin-right: 5px;
+        border: none !important;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection__choice__remove:hover {
+        background-color: transparent !important;
+        color: #ffc107 !important;
+    }
+
+    .select2-container--bootstrap-5 .select2-dropdown {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .select2-container--bootstrap-5 .select2-results__option {
+        padding: 8px 12px;
+        font-size: 0.95rem;
+    }
+
+    .select2-container--bootstrap-5 .select2-results__option--highlighted {
+        background-color: #0d6efd !important;
+        color: #fff;
+    }
+
+    .select2-search__field {
+        padding: 8px !important;
+    }
+
+    .select2-container--bootstrap-5 .select2-search__field:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Symptoms section styling */
+    .symptoms-section {
+        background: #fff;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .symptoms-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #344767;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    @media (max-width: 767.98px) {
+        .prediction-section {
+            padding: 3rem 1rem;
+        }
+    }
+
+    /* Explainability UI */
+    .explain-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-top: 1rem;
+        padding-bottom: 0.5rem;
+    }
+    .explain-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+    }
+    .explain-section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 0.75rem;
+    }
+    .contrib-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+    .contrib-item { margin-bottom: 0.5rem; }
+    .contrib-label { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .contrib-bar {
+        height: 10px;
+        border-radius: 6px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+    .contrib-fill {
+        height: 100%;
+        transition: width 0.6s ease;
+    }
+    .contrib-fill.positive { background: linear-gradient(90deg, #84d8ff, #0d6efd); }
+    .contrib-fill.negative { background: linear-gradient(90deg, #ff9aa2, #dc3545); }
+    .explain-loader { color: #666; font-size: 0.95rem; }
+
+    .assistant-card {
+        margin-top: 1.5rem;
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(17, 54, 87, 0.12);
+    }
+
+    .assistant-hero {
+        background: linear-gradient(135deg, #0b6e4f 0%, #1d3557 100%);
+        color: #fff;
+        padding: 1.5rem;
+    }
+
+    .assistant-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-top: 1.25rem;
+    }
+
+    .assistant-panel {
+        background: #f8fbfd;
+        border: 1px solid #e0edf4;
+        border-radius: 14px;
+        padding: 1rem;
+    }
+
+    .assistant-panel h5 {
+        font-size: 1rem;
+        margin-bottom: 0.75rem;
+        color: #12344d;
+    }
+
+    .triage-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 999px;
+        padding: 0.4rem 0.8rem;
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+
+    .triage-pill.monitor {
+        background: #e8f7ef;
+        color: #116149;
+    }
+
+    .triage-pill.priority {
+        background: #fff4dd;
+        color: #9a6700;
+    }
+
+    .triage-pill.emergency {
+        background: #fde8e8;
+        color: #b42318;
+    }
+
+    .assistant-list {
+        margin: 0;
+        padding-left: 1rem;
+        color: #405261;
+    }
+
+    .assistant-chat-box {
+        background: #fff;
+        border: 1px solid #d7e5ee;
+        border-radius: 14px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .assistant-response {
+        background: #f5fbff;
+        border-left: 4px solid #0d6efd;
+        border-radius: 12px;
+        padding: 1rem;
+        color: #243746;
+        min-height: 88px;
+        white-space: pre-line;
+    }
+
+    .assistant-meta {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.84);
+        margin-top: 0.5rem;
+    }
+</style>
+
+<section class="prediction-section">
+    <div class="prediction__container">
+        <h1 class="prediction__title">Disease Prediction System</h1>
+        <p class="prediction__subtitle">Get instant disease predictions using advanced AI analysis of symptoms and patient health data</p>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <!-- Add this line at the start of your form -->
+                {% csrf_token %}
+
+                <!-- Patient Name Input -->
+                <div class="form-group mb-4">
+                    <label class="form-label">Patient Name</label>
+                    <input type="text" class="form-control form-control-lg" id="patientName" placeholder="Enter patient name">
+                </div>
+
+                <!-- Symptoms Selection -->
+                <div class="form-group mb-4 symptoms-section">
+                    <label class="symptoms-label">
+                        <i class="fas fa-notes-medical me-2"></i>Select Symptoms
+                    </label>
+                    <select class="form-control" id="symptoms" multiple data-placeholder="Search and select symptoms...">
+                        <option value="itching">Itching</option>
+                        <option value="skin_rash">Skin Rash</option>
+                        <option value="nodal_skin_eruptions">Nodal Skin Eruptions</option>
+                        <option value="continuous_sneezing">Continuous Sneezing</option>
+                        <option value="shivering">Shivering</option>
+                        <option value="chills">Chills</option>
+                        <option value="joint_pain">Joint Pain</option>
+                        <option value="stomach_pain">Stomach Pain</option>
+                        <option value="acidity">Acidity</option>
+                        <option value="ulcers_on_tongue">Ulcers on Tongue</option>
+                        <option value="muscle_wasting">Muscle Wasting</option>
+                        <option value="vomiting">Vomiting</option>
+                        <option value="burning_micturition">Burning Micturition</option>
+                        <option value="spotting_urination">Spotting Urination</option>
+                        <option value="fatigue">Fatigue</option>
+                        <option value="weight_gain">Weight Gain</option>
+                        <option value="anxiety">Anxiety</option>
+                        <option value="cold_hands_and_feets">Cold Hands and Feet</option>
+                        <option value="mood_swings">Mood Swings</option>
+                        <option value="weight_loss">Weight Loss</option>
+                        <option value="restlessness">Restlessness</option>
+                        <option value="lethargy">Lethargy</option>
+                        <option value="patches_in_throat">Patches in Throat</option>
+                        <option value="irregular_sugar_level">Irregular Sugar Level</option>
+                        <option value="cough">Cough</option>
+                        <option value="high_fever">High Fever</option>
+                        <option value="sunken_eyes">Sunken Eyes</option>
+                        <option value="breathlessness">Breathlessness</option>
+                        <option value="sweating">Sweating</option>
+                        <option value="dehydration">Dehydration</option>
+                        <option value="indigestion">Indigestion</option>
+                        <option value="headache">Headache</option>
+                        <option value="yellowish_skin">Yellowish Skin</option>
+                        <option value="dark_urine">Dark Urine</option>
+                        <option value="nausea">Nausea</option>
+                        <option value="loss_of_appetite">Loss of Appetite</option>
+                        <option value="pain_behind_the_eyes">Pain Behind the Eyes</option>
+                        <option value="back_pain">Back Pain</option>
+                        <option value="constipation">Constipation</option>
+                        <option value="abdominal_pain">Abdominal Pain</option>
+                        <option value="diarrhoea">Diarrhoea</option>
+                        <option value="mild_fever">Mild Fever</option>
+                        <option value="yellow_urine">Yellow Urine</option>
+                        <option value="yellowing_of_eyes">Yellowing of Eyes</option>
+                        <option value="acute_liver_failure">Acute Liver Failure</option>
+                        <option value="fluid_overload">Fluid Overload</option>
+                        <option value="swelling_of_stomach">Swelling of Stomach</option>
+                        <option value="swelled_lymph_nodes">Swelled Lymph Nodes</option>
+                        <option value="malaise">Malaise</option>
+                        <option value="blurred_and_distorted_vision">Blurred and Distorted Vision</option>
+                        <option value="phlegm">Phlegm</option>
+                        <option value="throat_irritation">Throat Irritation</option>
+                        <option value="redness_of_eyes">Redness of Eyes</option>
+                        <option value="sinus_pressure">Sinus Pressure</option>
+                        <option value="runny_nose">Runny Nose</option>
+                        <option value="congestion">Congestion</option>
+                        <option value="chest_pain">Chest Pain</option>
+                        <option value="weakness_in_limbs">Weakness in Limbs</option>
+                        <option value="fast_heart_rate">Fast Heart Rate</option>
+                        <option value="pain_during_bowel_movements">Pain During Bowel Movements</option>
+                        <option value="pain_in_anal_region">Pain in Anal Region</option>
+                        <option value="bloody_stool">Bloody Stool</option>
+                        <option value="irritation_in_anus">Irritation in Anus</option>
+                        <option value="neck_pain">Neck Pain</option>
+                        <option value="dizziness">Dizziness</option>
+                        <option value="cramps">Cramps</option>
+                        <option value="bruising">Bruising</option>
+                        <option value="obesity">Obesity</option>
+                        <option value="swollen_legs">Swollen Legs</option>
+                        <option value="swollen_blood_vessels">Swollen Blood Vessels</option>
+                        <option value="puffy_face_and_eyes">Puffy Face and Eyes</option>
+                        <option value="enlarged_thyroid">Enlarged Thyroid</option>
+                        <option value="brittle_nails">Brittle Nails</option>
+                        <option value="swollen_extremeties">Swollen Extremities</option>
+                        <option value="excessive_hunger">Excessive Hunger</option>
+                        <option value="extra_marital_contacts">Extra Marital Contacts</option>
+                        <option value="drying_and_tingling_lips">Drying and Tingling Lips</option>
+                        <option value="slurred_speech">Slurred Speech</option>
+                        <option value="knee_pain">Knee Pain</option>
+                        <option value="hip_joint_pain">Hip Joint Pain</option>
+                        <option value="muscle_weakness">Muscle Weakness</option>
+                        <option value="stiff_neck">Stiff Neck</option>
+                        <option value="swelling_joints">Swelling Joints</option>
+                        <option value="movement_stiffness">Movement Stiffness</option>
+                        <option value="spinning_movements">Spinning Movements</option>
+                        <option value="loss_of_balance">Loss of Balance</option>
+                        <option value="unsteadiness">Unsteadiness</option>
+                        <option value="weakness_of_one_body_side">Weakness of One Body Side</option>
+                        <option value="loss_of_smell">Loss of Smell</option>
+                        <option value="bladder_discomfort">Bladder Discomfort</option>
+                        <option value="foul_smell_of_urine">Foul Smell of Urine</option>
+                        <option value="continuous_feel_of_urine">Continuous Feel of Urine</option>
+                        <option value="passage_of_gases">Passage of Gases</option>
+                        <option value="internal_itching">Internal Itching</option>
+                        <option value="toxic_look_(typhos)">Toxic Look (Typhos)</option>
+                        <option value="depression">Depression</option>
+                        <option value="irritability">Irritability</option>
+                        <option value="muscle_pain">Muscle Pain</option>
+                        <option value="altered_sensorium">Altered Sensorium</option>
+                        <option value="red_spots_over_body">Red Spots Over Body</option>
+                        <option value="belly_pain">Belly Pain</option>
+                        <option value="abnormal_menstruation">Abnormal Menstruation</option>
+                        <option value="dischromic_patches">Dischromic Patches</option>
+                        <option value="watering_from_eyes">Watering from Eyes</option>
+                        <option value="increased_appetite">Increased Appetite</option>
+                        <option value="polyuria">Polyuria</option>
+                        <option value="family_history">Family History</option>
+                        <option value="mucoid_sputum">Mucoid Sputum</option>
+                        <option value="rusty_sputum">Rusty Sputum</option>
+                        <option value="lack_of_concentration">Lack of Concentration</option>
+                        <option value="visual_disturbances">Visual Disturbances</option>
+                        <option value="receiving_blood_transfusion">Receiving Blood Transfusion</option>
+                        <option value="receiving_unsterile_injections">Receiving Unsterile Injections</option>
+                        <option value="coma">Coma</option>
+                        <option value="stomach_bleeding">Stomach Bleeding</option>
+                        <option value="distention_of_abdomen">Distention of Abdomen</option>
+                        <option value="history_of_alcohol_consumption">History of Alcohol Consumption</option>
+                        <option value="fluid_overload">Fluid Overload</option>
+                        <option value="blood_in_sputum">Blood in Sputum</option>
+                        <option value="prominent_veins_on_calf">Prominent Veins on Calf</option>
+                        <option value="palpitations">Palpitations</option>
+                        <option value="painful_walking">Painful Walking</option>
+                        <option value="pus_filled_pimples">Pus Filled Pimples</option>
+                        <option value="blackheads">Blackheads</option>
+                        <option value="scurring">Scurring</option>
+                        <option value="skin_peeling">Skin Peeling</option>
+                        <option value="silver_like_dusting">Silver Like Dusting</option>
+                        <option value="small_dents_in_nails">Small Dents in Nails</option>
+                        <option value="inflammatory_nails">Inflammatory Nails</option>
+                        <option value="blister">Blister</option>
+                        <option value="red_sore_around_nose">Red Sore Around Nose</option>
+                        <option value="yellow_crust_ooze">Yellow Crust Ooze</option>
+                    </select>
+
+                </div>
+
+        <!-- Prediction Button -->
+        <button class="btn btn-primary btn-predict" id="predictButton">
+            <i class="fas fa-stethoscope me-2"></i>Predict Disease
+        </button>
+    </div>
+</div>
+        <!-- Results Card -->
+        <div class="card results-card" id="resultsCard" style="display: none;">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Prediction Results</h4>
+                <div id="predictionResults"></div>
+            </div>
+        </div>
+
+        <!-- Explainability Card -->
+        <div class="card explain-card" id="explainCard" style="display: none;">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Model Explanation</h4>
+                <div class="explain-grid">
+                    <div>
+                        <div class="explain-section-title">SHAP (feature impact)</div>
+                        <div id="shapLoader" class="explain-loader"><span class="spinner-border spinner-border-sm me-2"></span> Computing SHAP explanation...</div>
+                        <ul id="shapList" class="contrib-list" style="display:none;"></ul>
+                        <div id="shapError" class="alert alert-warning mt-2" style="display:none;"></div>
+                    </div>
+                    <div>
+                        <div class="explain-section-title">LIME (local explanation)</div>
+                        <div id="limeLoader" class="explain-loader"><span class="spinner-border spinner-border-sm me-2"></span> Computing LIME explanation...</div>
+                        <ul id="limeList" class="contrib-list" style="display:none;"></ul>
+                        <div id="limeError" class="alert alert-warning mt-2" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card assistant-card" id="assistantCard" style="display: none;">
+            <div class="assistant-hero">
+                <h4 class="mb-2">AI Medical Assistant</h4>
+                <div>Symptom triage, result explanation, report drafting, and precautions powered by local RAG support.</div>
+                <div class="assistant-meta" id="assistantDisclaimer"></div>
+            </div>
+            <div class="card-body">
+                <div class="assistant-grid">
+                    <div class="assistant-panel">
+                        <h5>Triage Assistant</h5>
+                        <div id="triagePill"></div>
+                        <p class="mt-3 mb-2" id="triageGuidance"></p>
+                        <div class="small text-muted" id="triageDrivers"></div>
+                    </div>
+                    <div class="assistant-panel">
+                        <h5>Prediction Explanation</h5>
+                        <div id="assistantExplanation" class="text-muted"></div>
+                    </div>
+                    <div class="assistant-panel">
+                        <h5>Medical Report Summary</h5>
+                        <div id="assistantSummary" class="text-muted"></div>
+                    </div>
+                    <div class="assistant-panel">
+                        <h5>Suggested Precautions</h5>
+                        <ul id="assistantPrecautions" class="assistant-list"></ul>
+                    </div>
+                </div>
+
+                <div class="assistant-chat-box">
+                    <label class="form-label fw-semibold">Ask a follow-up question</label>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="assistantQuestion" placeholder="Example: Why is this case marked priority?">
+                        <button class="btn btn-outline-primary" id="assistantAskBtn" type="button">
+                            <i class="fas fa-robot me-2"></i>Ask Assistant
+                        </button>
+                    </div>
+                    <div id="assistantResponse" class="assistant-response">The assistant will generate a case brief after prediction.</div>
+                    <div class="small text-muted mt-2" id="assistantSources"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Include necessary scripts -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        let latestCaseContext = null;
+
+        // Initialize Select2
+        $('#symptoms').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Search and select symptoms...',
+            allowClear: true,
+            closeOnSelect: false,
+            selectionCssClass: 'select2--large',
+            dropdownCssClass: 'select2--large',
+            containerCssClass: 'select2-selection--large',
+            maximumSelectionLength: 10, // Optional: limit maximum selections
+            language: {
+                maximumSelected: function (e) {
+                    return "You can select up to " + e.maximum + " symptoms";
+                }
+            }
+        });
+
+        // Optional: Add custom placeholder text when no options are selected
+        $('#symptoms').on('select2:unselect', function(e) {
+            if (!$('#symptoms').val() || $('#symptoms').val().length === 0) {
+                $('.select2-search__field').attr('placeholder', 'Search and select symptoms...');
+            }
+        });
+
+        // Handle prediction
+        $('#predictButton').click(function() {
+            const selectedSymptoms = $('#symptoms').val();
+            const patientName = $('#patientName').val().trim();
+
+            // Validation
+            if (!patientName) {
+                alert('Please enter patient name');
+                return;
+            }
+
+            if (!selectedSymptoms.length) {
+                alert('Please select at least one symptom');
+                return;
+            }
+
+            // Show loading state
+            $(this).prop('disabled', true).html(
+                '<span class="spinner-border spinner-border-sm me-2"></span>Predicting...'
+            );
+
+            // Get current vital values
+            const temperature = parseFloat($('#temperatureValue').text()) || 98.6;
+            const humidity = parseFloat($('#humidityValue').text()) || 45;
+            const pulse = parseFloat($('#pulseValue').text()) || 75;
+
+            // Send prediction request to Django backend
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    symptoms: selectedSymptoms,
+                    patient_name: patientName,
+                    vitals: {
+                        temperature: temperature,
+                        humidity: humidity,
+                        pulse: pulse
+                    }
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Prediction failed');
+                return response.json();
+            })
+            .then(data => {
+                // Format confidence as percentage
+                const confidence = (data.confidence * 100).toFixed(1);
+                latestCaseContext = {
+                    patient_name: patientName,
+                    symptoms: selectedSymptoms,
+                    predicted_disease: data.disease,
+                    confidence: data.confidence,
+                    vitals: {
+                        temperature: temperature,
+                        humidity: humidity,
+                        pulse: pulse
+                    }
+                };
+                
+                // Determine alert class and recommendation based on confidence
+                let alertClass = 'alert-success';
+                let recommendation = '';
+                let actionButton = '';
+                
+                if (confidence < 50) {
+                    alertClass = 'alert-danger';
+                    recommendation = `
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Medical Attention Recommended:</strong> 
+                            Based on the low confidence score, we strongly recommend consulting a doctor for proper diagnosis and treatment.
+                        </div>`;
+                    actionButton = `
+                        <a href="{% url 'patientclick' %}" class="btn btn-danger mt-3">
+                            <i class="fas fa-user-md me-2"></i>Book Doctor Appointment
+                        </a>`;
+                } else if (confidence < 75) {
+                    alertClass = 'alert-warning';
+                    recommendation = `
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Precautionary Visit Advised:</strong> 
+                            While the prediction confidence is moderate, it's recommended to consult a doctor for a thorough evaluation.
+                        </div>`;
+                    actionButton = `
+                        <a href="{% url 'patientclick' %}" class="btn btn-warning mt-3">
+                            <i class="fas fa-user-md me-2"></i>Schedule a Check-up
+                        </a>`;
+                } else {
+                    recommendation = `
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>High Confidence Prediction:</strong> 
+                            While our system is confident in this prediction, it's always good practice to consult a healthcare professional.
+                        </div>`;
+                    actionButton = `
+                        <a href="{% url 'patientclick' %}" class="btn btn-success mt-3">
+                            <i class="fas fa-user-md me-2"></i>Book Optional Consultation
+                        </a>`;
+                }
+
+                const resultsHtml = `
+                    <div class="alert ${alertClass}">
+                        <h5 class="mb-3">Prediction Results</h5>
+                        <div class="mb-2">
+                            <strong>Patient:</strong> ${patientName}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Predicted Disease:</strong> ${data.disease}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Confidence:</strong> ${confidence}%
+                        </div>
+                        <div class="mb-2">
+                            <strong>Vital Signs:</strong><br>
+                            Temperature: ${temperature}°F<br>
+                            Heart Rate: ${pulse} BPM<br>
+                            Humidity: ${humidity}%
+                        </div>
+                        <div class="mt-3 small text-muted">
+                            Prediction made at: ${new Date().toLocaleString()}
+                        </div>
+                    </div>
+                    ${recommendation}
+                    <div class="text-center">
+                        ${actionButton}
+                    </div>
+                `;
+                $('#predictionResults').html(resultsHtml);
+                $('#resultsCard').slideDown();
+
+                // Kick off explainability calls
+                $('#explainCard').show();
+                // Reset loaders and sections
+                $('#shapLoader').show();
+                $('#limeLoader').show();
+                $('#shapList').hide().empty();
+                $('#limeList').hide().empty();
+                $('#shapError').hide().empty();
+                $('#limeError').hide().empty();
+
+                // Fetch SHAP and LIME explanations in parallel
+                fetchExplanation('shap', selectedSymptoms, 10);
+                fetchExplanation('lime', selectedSymptoms, 10);
+                fetchAssistantInsights('');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                $('#predictionResults').html(`
+                    <div class="alert alert-danger">
+                        <h5>Prediction Failed</h5>
+                        <p>We encountered an error while making the prediction. This might be due to:</p>
+                        <ul>
+                            <li>Connection issues</li>
+                            <li>Invalid symptom combination</li>
+                            <li>Server processing error</li>
+                        </ul>
+                        <p>Please try again or contact support if the problem persists.</p>
+                    </div>
+                `);
+                $('#resultsCard').slideDown();
+            })
+            .finally(() => {
+                // Reset button state
+                $('#predictButton').prop('disabled', false).html(
+                    '<i class="fas fa-stethoscope me-2"></i>Predict Disease'
+                );
+            });
+        });
+
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Explainability helpers
+        function fetchExplanation(method, symptoms, topK) {
+            const url = method === 'shap' ? '/api/explain/shap' : '/api/explain/lime';
+            const headers = {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            };
+            fetch(url, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ symptoms, top_k: topK })
+            })
+            .then(r => r.ok ? r.json() : r.json().then(j => { throw new Error(j.message || 'Explain failed'); }))
+            .then(data => renderExplanation(method, data))
+            .catch(err => showExplainError(method, err.message || String(err)));
+        }
+
+        function renderExplanation(method, data) {
+            const isShap = method === 'shap';
+            const listEl = isShap ? $('#shapList') : $('#limeList');
+            const loaderEl = isShap ? $('#shapLoader') : $('#limeLoader');
+            loaderEl.hide();
+
+            const items = (data.explanation && data.explanation.top_features) ? data.explanation.top_features : [];
+            if (!items.length) {
+                showExplainError(method, 'No contributions available.');
+                return;
+            }
+
+            const predicted = data.disease || 'predicted class';
+
+            // Determine max magnitude for scaling
+            let maxMag = 0.0001;
+            items.forEach(it => {
+                const v = isShap ? (it.shap_value ?? 0) : (it.weight ?? 0);
+                maxMag = Math.max(maxMag, Math.abs(v));
+            });
+
+            // Build list with clear, human-friendly formatting
+            items.forEach(it => {
+                const name = (it.feature || it.feature_clause || 'feature').replace(/_/g, ' ');
+                const impact = isShap ? (it.shap_value ?? 0) : (it.weight ?? 0);
+                const present = (it.value !== undefined) ? (Number(it.value) >= 0.5) : null;
+                const widthPct = Math.min(100, Math.round((Math.abs(impact) / maxMag) * 100));
+                const signClass = impact >= 0 ? 'positive' : 'negative';
+                const sign = impact >= 0 ? '+' : '−';
+                const supportTag = impact >= 0 ? 'supports' : 'against';
+                const presentText = present === null ? '' : ` (${present ? 'present' : 'absent'})`;
+
+                const itemHtml = `
+                    <li class="contrib-item">
+                        <div class="contrib-label">
+                            <span>${name}${presentText}</span>
+                            <span>${sign}${Math.abs(impact).toFixed(3)} ${isShap ? 'impact' : 'weight'} <small class="text-muted">${supportTag} ${predicted}</small></span>
+                        </div>
+                        <div class="contrib-bar"><div class="contrib-fill ${signClass}" style="width:${widthPct}%"></div></div>
+                    </li>`;
+                listEl.append(itemHtml);
+            });
+            listEl.show();
+        }
+
+        function showExplainError(method, message) {
+            const isShap = method === 'shap';
+            const loaderEl = isShap ? $('#shapLoader') : $('#limeLoader');
+            const errEl = isShap ? $('#shapError') : $('#limeError');
+            loaderEl.hide();
+            errEl.text(message || 'Explanation failed').show();
+        }
+
+        function fetchAssistantInsights(question) {
+            if (!latestCaseContext) {
+                return;
+            }
+
+            const askButton = $('#assistantAskBtn');
+            askButton.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Thinking...');
+            $('#assistantResponse').text('Analyzing symptoms, prediction context, and retrieved medical guidance...');
+
+            fetch('/api/medical-assistant', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    ...latestCaseContext,
+                    question: question || ''
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Assistant request failed');
+                return response.json();
+            })
+            .then(data => renderAssistant(data))
+            .catch(error => {
+                console.error('Assistant error:', error);
+                $('#assistantCard').slideDown();
+                $('#assistantResponse').text('The assistant could not complete this request. Please try again.');
+            })
+            .finally(() => {
+                askButton.prop('disabled', false).html('<i class="fas fa-robot me-2"></i>Ask Assistant');
+            });
+        }
+
+        function renderAssistant(data) {
+            const triage = data.triage || {};
+            const level = (triage.level || 'Monitor').toLowerCase();
+            const contributors = triage.contributors && triage.contributors.length
+                ? `Key drivers: ${triage.contributors.join(', ')}`
+                : 'Key drivers: symptom burden and vital sign pattern.';
+            const precautions = data.precautions || [];
+            const hits = data.knowledge_hits || [];
+
+            $('#assistantCard').slideDown();
+            $('#assistantDisclaimer').text(data.disclaimer || '');
+            $('#triagePill').html(`<span class="triage-pill ${level}">${triage.level || 'Monitor'} Triage</span>`);
+            $('#triageGuidance').text(triage.guidance || '');
+            $('#triageDrivers').text(contributors);
+            $('#assistantExplanation').text(data.prediction_explanation || '');
+            $('#assistantSummary').text(data.report_summary || '');
+            $('#assistantResponse').text(data.chatbot_response || '');
+
+            const precautionsList = $('#assistantPrecautions');
+            precautionsList.empty();
+            precautions.forEach(item => precautionsList.append(`<li>${item}</li>`));
+
+            if (hits.length) {
+                const sourceText = hits.map(hit => `${hit.disease}: ${hit.top_symptoms.join(', ')}`).join(' | ');
+                $('#assistantSources').text(`RAG context: ${sourceText}`);
+            } else {
+                $('#assistantSources').text('RAG context: local disease knowledge and training profiles.');
+            }
+        }
+
+        $('#assistantAskBtn').click(function() {
+            const question = $('#assistantQuestion').val().trim();
+            fetchAssistantInsights(question);
+        });
+
+        $('#assistantQuestion').on('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                $('#assistantAskBtn').click();
+            }
+        });
+    });
+</script>
+
+{% endblock content %} 
+

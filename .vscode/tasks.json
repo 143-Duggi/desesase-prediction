@@ -1,0 +1,97 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Django check",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"makemigrations",
+				"hospital"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Make migrations for hospital",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"makemigrations",
+				"hospital"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Apply migrations",
+			"type": "shell",
+			"command": "/home/amadeus/.pyenv/versions/3.9.23/bin/python",
+			"args": [
+				"/home/amadeus/Projects/hospitalmanagement/manage.py",
+				"migrate"
+			],
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}

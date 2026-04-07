@@ -1,0 +1,225 @@
+{% extends 'hospital/patient_base.html' %}
+{% load static %}
+{% block content %}
+{%include 'hospital/patient_dashboard_cards.html'%}
+
+<div class="container-fluid px-3 px-md-4 py-3">
+    {% if booking_message %}
+        <div class="alert alert-warning shadow-sm">{{ booking_message }}</div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <a href="/help-center" class="quick-panel quick-help text-decoration-none">
+                <div>
+                    <span class="quick-label">Help</span>
+                    <h5>FAQ, chatbot, and support tickets</h5>
+                    <p class="mb-0">Open issues: {{ supportticketcount }}</p>
+                </div>
+                <i class="fas fa-life-ring quick-icon"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/emergency" class="quick-panel quick-emergency text-decoration-none">
+                <div>
+                    <span class="quick-label">Emergency</span>
+                    <h5>One-click SOS with live status</h5>
+                    <p class="mb-0">Active alerts: {{ emergencyalertcount }}</p>
+                </div>
+                <i class="fas fa-triangle-exclamation quick-icon"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-primary-subtle text-primary">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h4 class="mb-1">Bed Availability</h4>
+                            <p class="text-muted mb-0">Patients can reserve an available bed for a chosen number of days.</p>
+                        </div>
+                    </div>
+
+                    <div class="availability-stat">
+                        <div class="availability-number">{{ available_beds.count }}</div>
+                        <div class="availability-label">Beds currently available</div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="mb-3">Open beds right now</h6>
+                        <div class="bed-list">
+                            {% for bed in available_beds|slice:":8" %}
+                                <span class="bed-chip">{{ bed.bed_number }} · {{ bed.ward_name }}</span>
+                            {% empty %}
+                                <div class="text-muted">No beds are available at the moment.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3 flex-wrap">
+                        <div class="d-flex align-items-center">
+                            <div class="feature-icon bg-success-subtle text-success">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h4 class="mb-1">Book a Bed</h4>
+                                <p class="text-muted mb-0">Choose a bed and specify how many days you need it.</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'patient-download-report' %}" class="btn btn-outline-primary report-download-btn">
+                            <i class="fas fa-file-medical me-2"></i>Download Smart Report
+                        </a>
+                    </div>
+
+                    {% if current_bed %}
+                        <div class="current-booking">
+                            <div class="fw-semibold mb-2">Current booking</div>
+                            <div><strong>Bed:</strong> {{ current_bed.bed_number }} ({{ current_bed.ward_name }})</div>
+                            <div><strong>Booked from:</strong> {{ current_bed.booked_from }}</div>
+                            <div><strong>Booked until:</strong> {{ current_bed.booked_until }}</div>
+                            <div><strong>Reserved days:</strong> {{ current_bed.requested_days }}</div>
+                            <div class="small text-muted mt-2">This bed will be released automatically when the patient is discharged.</div>
+                        </div>
+                    {% else %}
+                        <form method="post" class="row g-3">
+                            {% csrf_token %}
+                            <div class="col-md-7">
+                                <label class="form-label">Available bed</label>
+                                {{ booking_form.bed }}
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Number of days</label>
+                                {{ booking_form.requested_days }}
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-bed me-2"></i>Confirm Bed Booking
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .feature-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .availability-stat {
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 20px;
+        padding: 1.5rem;
+    }
+
+    .availability-number {
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        line-height: 1;
+    }
+
+    .availability-label {
+        color: #475569;
+        margin-top: 0.5rem;
+    }
+
+    .bed-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .bed-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 0.85rem;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #dbeafe;
+        color: #1e3a8a;
+        font-weight: 600;
+        font-size: 0.92rem;
+    }
+
+    .current-booking {
+        background: linear-gradient(135deg, #f0fdf4 0%, #f8fffb 100%);
+        border: 1px solid #bbf7d0;
+        border-radius: 18px;
+        padding: 1.25rem;
+        color: #14532d;
+    }
+
+    #id_bed, #id_requested_days {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 0.8rem 0.9rem;
+    }
+
+    .report-download-btn {
+        border-radius: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .quick-panel {
+        border-radius: 22px;
+        padding: 1.4rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: inherit;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .quick-help {
+        background: linear-gradient(135deg, #eff6ff, #ffffff);
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .quick-emergency {
+        background: linear-gradient(135deg, #fff1f2, #ffffff);
+        border: 1px solid #fecdd3;
+        color: #b91c1c;
+    }
+
+    .quick-label {
+        display: inline-block;
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 0.45rem;
+    }
+
+    .quick-icon {
+        font-size: 1.7rem;
+    }
+</style>
+
+
+{% endblock content %}

@@ -1,0 +1,213 @@
+{% extends 'hospital/doctor_base.html' %}
+{% block content %}
+{% load static %}
+
+<style>
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+
+    .appointments-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        animation: slideUp 0.5s ease-out;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        padding: 1.5rem;
+        color: white;
+        text-align: center;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .table-responsive {
+        padding: 1.5rem;
+    }
+
+    .appointments-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.75rem;
+    }
+
+    .appointments-table th {
+        padding: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        text-align: left;
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .appointments-table td {
+        padding: 1rem;
+        vertical-align: middle;
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .appointments-table tr {
+        transition: all 0.3s ease;
+    }
+
+    .appointments-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    .patient-profile {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .profile-pic {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .patient-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .description {
+        max-width: 400px;
+        color: #64748b;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-delete:hover {
+        background: #fecaca;
+        transform: translateY(-1px);
+    }
+
+    .delete-icon {
+        font-size: 1rem;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .appointments-table {
+            font-size: 0.875rem;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+        }
+
+        .description {
+            max-width: 200px;
+        }
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #64748b;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        color: #94a3b8;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="appointments-card">
+        <div class="card-header">
+            <h2 class="card-title">Manage Appointments</h2>
+        </div>
+
+        <div class="table-responsive">
+            {% if appointments %}
+            <table class="appointments-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a,p in appointments %}
+                    <tr>
+                        <td>
+                            <div class="patient-profile">
+                                {% if p.profile_pic %}
+                                    <img src="{% static p.profile_pic.url %}" alt="Profile" class="profile-pic">
+                                {% else %}
+                                    <div class="profile-pic" style="display: flex; align-items: center; justify-content: center; background-color: #e5e7eb; border-radius: 50%; width: 40px; height: 40px; font-size: 1rem; color: #6b7280;">
+                                        <i class="fa-solid fa-circle-user"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="patient-name">{{a.patientName}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="description">
+                                {{a.description}}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'delete-appointment' a.id %}" class="btn-delete">
+                                <i class="fas fa-trash delete-icon"></i>
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calendar-times empty-icon"></i>
+                <h3>No Appointments Found</h3>
+                <p>There are no appointments to display at this time.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

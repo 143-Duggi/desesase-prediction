@@ -1,0 +1,36 @@
+{% extends 'hospital/admin_base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h4>Add Appointment</h4>
+          <p class="text-muted">Create a confirmed appointment directly.</p>
+          <a href="{% url 'admin-add-appointment' %}" class="btn btn-primary">Add</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h4>Approve Appointments</h4>
+          <p class="text-muted">Review and approve pending patient requests.</p>
+          <a href="{% url 'admin-approve-appointment' %}" class="btn btn-outline-primary">Review</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h4>View Appointments</h4>
+          <p class="text-muted">See all confirmed appointments.</p>
+          <a href="{% url 'admin-view-appointment' %}" class="btn btn-outline-secondary">Open</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

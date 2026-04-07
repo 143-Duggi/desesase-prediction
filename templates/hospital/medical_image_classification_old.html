@@ -1,0 +1,398 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Image Classification - Hospital Management</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .upload-area {
+            border: 3px dashed #007bff;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(0, 123, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #0056b3;
+            background: rgba(0, 123, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .upload-area.dragover {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+        
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .preview-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-container {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+        }
+        
+        .classification-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .recommendation-box {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .btn-analyze {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.3);
+            color: white;
+        }
+        
+        .loading-spinner {
+            display: none;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: #007bff !important;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: rgba(0, 0, 0, 0.1);">
+        <div class="container">
+            <a class="navbar-brand" href="{% url '' %}">
+                <i class="fas fa-hospital"></i> Hospital Management
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url '' %}">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-4 fw-bold text-primary">
+                    <i class="fas fa-x-ray"></i> Medical Image Classification
+                </h1>
+                <p class="lead text-muted">
+                    Upload medical images for AI-powered analysis and diagnosis assistance
+                </p>
+            </div>
+            
+            <!-- Supported Categories Info -->
+            <div class="alert alert-info mb-4">
+                <h5><i class="fas fa-info-circle"></i> Supported Medical Image Categories:</h5>
+                <div class="mt-3">
+                    <span class="category-badge"><i class="fas fa-bone"></i> Bone (Fracture Detection)</span>
+                    <span class="category-badge"><i class="fas fa-brain"></i> Brain (Tumor Analysis)</span>
+                    <span class="category-badge"><i class="fas fa-eye"></i> Eye (Vision Disorders)</span>
+                    <span class="category-badge"><i class="fas fa-kidneys"></i> Kidney (Cyst/Stone/Tumor)</span>
+                    <span class="category-badge"><i class="fas fa-lungs"></i> Chest (Pneumonia Detection)</span>
+                    <span class="category-badge"><i class="fas fa-user-md"></i> Skin (Lesion Analysis)</span>
+                </div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                        <h4>Upload Medical Image</h4>
+                        <p class="text-muted">
+                            Click here or drag and drop your medical image
+                        </p>
+                        <small class="text-muted">
+                            Supported formats: JPG, PNG, JPEG
+                        </small>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <img id="previewImage" class="preview-image" alt="Preview">
+                        <div class="mt-3">
+                            <button class="btn btn-analyze" id="analyzeBtn">
+                                <i class="fas fa-microscope"></i> Analyze Image
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading -->
+                    <div class="text-center loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Analyzing...</span>
+                        </div>
+                        <p class="mt-2">Analyzing medical image...</p>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div class="col-md-6">
+                    <div id="resultsContainer" style="display: none;">
+                        <div class="result-container">
+                            <h3><i class="fas fa-stethoscope"></i> Analysis Results</h3>
+                            
+                            <div class="classification-info">
+                                <h5><i class="fas fa-tag"></i> Classification:</h5>
+                                <h4 id="classificationResult" class="fw-bold"></h4>
+                            </div>
+                            
+                            <div class="classification-info">
+                                <h5><i class="fas fa-info"></i> Medical Information:</h5>
+                                <p id="medicalInfo"></p>
+                            </div>
+                            
+                            <div class="recommendation-box">
+                                <h5><i class="fas fa-exclamation-triangle"></i> Recommendations & Precautions:</h5>
+                                <div id="recommendations"></div>
+                            </div>
+                            
+                            <div class="mt-3 text-center">
+                                <small class="text-white-50">
+                                    <i class="fas fa-info-circle"></i> 
+                                    This is an AI-assisted analysis. Please consult with a qualified medical professional for accurate diagnosis.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultsContainer = document.getElementById('resultsContainer');
+        
+        let selectedImage = null;
+
+        // Upload area click handler
+        uploadArea.addEventListener('click', () => {
+            imageInput.click();
+        });
+
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageSelect(files[0]);
+            }
+        });
+
+        // File input change handler
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageSelect(e.target.files[0]);
+            }
+        });
+
+        // Handle image selection
+        function handleImageSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file.');
+                return;
+            }
+
+            selectedImage = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+                resultsContainer.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Analyze button click handler
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedImage) {
+                alert('Please select an image first.');
+                return;
+            }
+
+            // Show loading
+            loadingSpinner.style.display = 'block';
+            analyzeBtn.disabled = true;
+            resultsContainer.style.display = 'none';
+
+            try {
+                // Prepare image for analysis
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = async () => {
+                    // Resize image to 52x52 as required by the model
+                    canvas.width = 52;
+                    canvas.height = 52;
+                    ctx.drawImage(img, 0, 0, 52, 52);
+                    
+                    // Get image data
+                    const imageData = ctx.getImageData(0, 0, 52, 52);
+                    const pixels = Array.from(imageData.data);
+                    
+                    // Send to backend for analysis
+                    const response = await fetch('/api/classify-medical-image', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            image_data: pixels,
+                            width: 52,
+                            height: 52
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.error) {
+                        throw new Error(result.error);
+                    }
+                    
+                    displayResults(result);
+                };
+                
+                img.src = previewImage.src;
+                
+            } catch (error) {
+                console.error('Analysis failed:', error);
+                alert('Analysis failed: ' + error.message);
+            } finally {
+                loadingSpinner.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        // Display analysis results
+        function displayResults(result) {
+            document.getElementById('classificationResult').textContent = result.classification;
+            document.getElementById('medicalInfo').textContent = result.medical_info;
+            
+            const recommendationsDiv = document.getElementById('recommendations');
+            recommendationsDiv.innerHTML = result.recommendations.split('\n').map(rec => 
+                rec.trim() ? `<p><i class="fas fa-check-circle"></i> ${rec.trim()}</p>` : ''
+            ).join('');
+            
+            resultsContainer.style.display = 'block';
+        }
+
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>

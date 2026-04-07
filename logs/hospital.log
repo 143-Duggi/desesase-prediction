@@ -1,0 +1,200 @@
+ERROR 2025-08-29 15:06:47,369 logging_service Failed to log activity: no such table: hospital_activitylog
+ERROR 2025-08-29 15:19:16,924 logging_service Failed to log activity: type object 'HybridLogger' has no attribute 'BATCH_SIZE'
+ERROR 2025-08-29 15:20:19,403 logging_service Failed to log activity: type object 'HybridLogger' has no attribute '_create_batch'
+INFO 2025-08-29 15:21:21,269 logging_service Created batch 1 with 10 logs
+ERROR 2025-08-29 15:21:21,271 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:21:21,301 logging_service Created batch 2 with 10 logs
+ERROR 2025-08-29 15:21:21,302 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:22:35,063 logging_service Created batch 3 with 10 logs
+ERROR 2025-08-29 15:22:35,065 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:26:20,095 logging_service Created batch 4 with 10 logs
+ERROR 2025-08-29 15:26:20,097 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+WARNING 2025-08-29 15:26:20,107 logging_service No logs found for batch 4
+INFO 2025-08-29 15:38:13,467 logging_service Created batch 5 with 10 logs
+ERROR 2025-08-29 15:38:13,470 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+WARNING 2025-08-29 15:38:13,484 logging_service No logs found for batch 5
+WARNING 2025-08-29 15:38:13,485 logging_service No logs found for batch 4
+WARNING 2025-08-29 15:38:13,486 logging_service No logs found for batch 3
+WARNING 2025-08-29 15:38:13,486 logging_service No logs found for batch 2
+WARNING 2025-08-29 15:38:13,486 logging_service No logs found for batch 1
+INFO 2025-08-29 15:41:23,368 logging_service Created batch 6 with 10 logs
+ERROR 2025-08-29 15:41:23,369 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:41:23,375 logging_service Created batch 7 with 10 logs
+ERROR 2025-08-29 15:41:23,376 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:41:23,385 logging_service Created batch 8 with 10 logs
+ERROR 2025-08-29 15:41:23,392 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:41:23,399 logging_service Created batch 9 with 10 logs
+ERROR 2025-08-29 15:41:23,400 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:41:23,407 logging_service Created batch 10 with 10 logs
+ERROR 2025-08-29 15:41:23,409 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 15:41:23,416 logging_service Created batch 11 with 10 logs
+ERROR 2025-08-29 15:41:23,417 logging_service Failed to submit batch to blockchain: No active blockchain configuration found
+INFO 2025-08-29 17:27:31,505 blockchain_service Connected to Polygon Amoy
+ERROR 2025-08-29 17:27:32,017 blockchain_service Failed to get network info: The field extraData is 100 bytes, but should be 32. It is quite likely that you are connected to a POA chain. Refer to http://web3py.readthedocs.io/en/stable/middleware.html#proof-of-authority for more details. The full extraData is: HexBytes('0xd783010f0b83626f7288676f312e32342e36856c696e75780000000000000000c280c0cb4c64bac241567e12798a688a742a4b9d86a90ae1af4fd55e9773df0c50b19711a4e547c04e1a433e9526cd8c623834dd86f688ea569f35a10484afdceff52500')
+INFO 2025-08-29 17:28:16,434 logging_service Created batch 12 with 10 logs
+INFO 2025-08-29 17:28:17,092 blockchain_service Connected to Polygon Amoy
+ERROR 2025-08-29 17:28:20,771 blockchain_service Failed to submit log hash: 'SignedTransaction' object has no attribute 'rawTransaction'
+ERROR 2025-08-29 17:28:20,772 logging_service Failed to submit batch to blockchain: 'SignedTransaction' object has no attribute 'rawTransaction'
+INFO 2025-08-29 17:28:22,296 blockchain_service Connected to Polygon Amoy
+ERROR 2025-08-29 17:28:23,729 blockchain_service Failed to get network info: The field extraData is 101 bytes, but should be 32. It is quite likely that you are connected to a POA chain. Refer to http://web3py.readthedocs.io/en/stable/middleware.html#proof-of-authority for more details. The full extraData is: HexBytes('0xd783010f0b83626f7288676f312e32342e36856c696e75780000000000000000c380c1c05bfd04cb1caef97264f4e2fcbf4b09e8054c5a8ed859425c93b6341c7f37def261c571c2b819d1a46eb8501a733395dbd7ac7d4258afc2abcf6e355ea914839301')
+INFO 2025-08-29 17:29:20,979 logging_service Created batch 13 with 10 logs
+ERROR 2025-08-29 17:29:20,982 logging_service Failed to submit batch to blockchain: cannot import name 'geth_poa_middleware' from 'web3.middleware' (/home/amadeus/.pyenv/versions/3.9.23/lib/python3.9/site-packages/web3/middleware/__init__.py)
+INFO 2025-08-29 17:29:45,209 logging_service Created batch 14 with 10 logs
+INFO 2025-08-29 17:29:46,657 blockchain_service Connected to Polygon Amoy
+ERROR 2025-08-29 17:29:50,563 blockchain_service Failed to submit log hash: {'code': -32000, 'message': 'insufficient funds for gas * price + value: balance 33599852656247104, tx cost 38740117385896850, overshot 5140264729649746'}
+ERROR 2025-08-29 17:29:50,564 logging_service Failed to submit batch to blockchain: {'code': -32000, 'message': 'insufficient funds for gas * price + value: balance 33599852656247104, tx cost 38740117385896850, overshot 5140264729649746'}
+INFO 2025-08-29 17:29:52,101 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:41:47,440 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:41:50,100 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:42:03,725 logging_service Created batch 15 with 10 logs
+INFO 2025-08-29 17:42:04,223 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:42:07,040 blockchain_service Submitted log hash to blockchain: 9a5ecc7ee0bd44aa0b0bc2133d064848b4372a362bcc10cd99a8eb0ff741eef3
+INFO 2025-08-29 17:42:07,045 logging_service Submitted batch 15 to blockchain: 9a5ecc7ee0bd44aa0b0bc2133d064848b4372a362bcc10cd99a8eb0ff741eef3
+INFO 2025-08-29 17:42:43,579 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:42:53,307 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:42:55,562 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 17:43:42,185 logging_service Created batch 16 with 10 logs
+INFO 2025-08-29 17:43:42,659 blockchain_service Connected to Polygon Amoy
+ERROR 2025-08-29 17:43:47,476 blockchain_service Failed to submit log hash: {'code': -32000, 'message': 'insufficient funds for gas * price + value: balance 21589909823091856, tx cost 24407442679025140, overshot 2817532855933284'}
+ERROR 2025-08-29 17:43:47,476 logging_service Failed to submit batch to blockchain: {'code': -32000, 'message': 'insufficient funds for gas * price + value: balance 21589909823091856, tx cost 24407442679025140, overshot 2817532855933284'}
+INFO 2025-08-29 18:03:35,052 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 18:04:44,787 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 18:04:46,074 logging_service Created batch 17 with 5 logs
+INFO 2025-08-29 18:04:46,630 blockchain_service Connected to Polygon Amoy
+WARNING 2025-08-29 18:04:48,791 logging_service Batch 17 submission failed - insufficient funds: Insufficient MATIC funds: need 0.026206 MATIC, have 0.021590 MATIC. Get free testnet MATIC at https://faucet.polygon.technology/
+INFO 2025-08-29 18:04:49,394 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 18:05:26,568 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 18:05:28,970 logging_service Created batch 18 with 5 logs
+INFO 2025-08-29 18:05:29,638 blockchain_service Connected to Polygon Amoy
+WARNING 2025-08-29 18:05:32,848 logging_service Batch 18 submission failed - insufficient funds: Insufficient MATIC funds: need 0.026206 MATIC, have 0.021590 MATIC. Get free testnet MATIC at https://faucet.polygon.technology/
+INFO 2025-08-29 18:05:33,347 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 18:05:41,332 blockchain_service Connected to Polygon Amoy
+INFO 2025-08-29 21:35:57,974 logging_service Created batch 19 with 10 logs
+INFO 2025-08-29 21:35:59,846 blockchain_service Connected to Polygon Amoy
+WARNING 2025-08-29 21:36:04,467 logging_service Batch 19 submission failed - insufficient funds: Insufficient MATIC funds: need 0.013524 MATIC, have 0.009059 MATIC. Get free testnet MATIC at https://faucet.polygon.technology/
+INFO 2025-09-01 08:47:36,534 logging_service Created batch 4 with 10 logs
+ERROR 2025-09-01 08:47:37,250 logging_service Batch 4 submission failed: Unknown blockchain error: No active blockchain configuration found
+INFO 2025-12-10 15:02:21,022 logging_service Created batch 11 with 10 logs
+ERROR 2025-12-10 15:02:21,627 logging_service Batch 11 submission failed: Unknown blockchain error: No active blockchain configuration found
+INFO 2025-12-11 10:54:16,774 logging_service Created batch 12 with 10 logs
+ERROR 2025-12-11 10:54:17,399 logging_service Batch 12 submission failed: Unknown blockchain error: No active blockchain configuration found
+INFO 2026-03-30 08:28:36,733 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:38:09,958 logging_service Created batch 20 with 10 logs
+INFO 2026-03-30 08:38:12,412 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 08:38:12,670 logging_service Batch 20 submission failed: Unknown blockchain error: Unknown format '0', attempted to normalize to '0x0'
+INFO 2026-03-30 08:43:08,929 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:43:27,166 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:43:52,208 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:44:22,966 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:44:40,887 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:44:45,258 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 08:45:42,159 logging_service Created batch 21 with 10 logs
+INFO 2026-03-30 08:45:43,345 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 08:45:43,662 logging_service Batch 21 submission failed: Unknown blockchain error: Unknown format '0', attempted to normalize to '0x0'
+INFO 2026-03-30 08:46:00,559 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 10:56:25,909 logging_service Created batch 22 with 10 logs
+INFO 2026-03-30 10:56:25,917 logging_service Created batch 23 with 10 logs
+INFO 2026-03-30 10:56:25,922 logging_service Created batch 24 with 10 logs
+INFO 2026-03-30 10:56:27,623 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 10:56:27,625 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 10:56:27,626 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 10:56:27,856 logging_service Batch 22 submission failed: Unknown blockchain error: Unknown format '9392454456', attempted to normalize to '0x9392454456'
+ERROR 2026-03-30 10:56:27,864 logging_service Batch 23 submission failed: Unknown blockchain error: Unknown format '9392454456', attempted to normalize to '0x9392454456'
+ERROR 2026-03-30 10:56:27,870 logging_service Batch 24 submission failed: Unknown blockchain error: Unknown format '9392454456', attempted to normalize to '0x9392454456'
+WARNING 2026-03-30 10:59:10,324 logging_service No logs found for batch 23
+WARNING 2026-03-30 10:59:11,046 logging_service No logs found for batch 22
+WARNING 2026-03-30 10:59:20,998 logging_service No logs found for batch 23
+WARNING 2026-03-30 10:59:21,751 logging_service No logs found for batch 22
+INFO 2026-03-30 10:59:31,542 blockchain_service Connected to Polygon Amoy
+WARNING 2026-03-30 11:00:01,168 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:00:01,861 logging_service No logs found for batch 22
+INFO 2026-03-30 11:00:15,204 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:00:27,603 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:00:30,725 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:00:51,137 logging_service Created batch 25 with 10 logs
+INFO 2026-03-30 11:00:52,130 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 11:00:52,394 logging_service Batch 25 submission failed: Unknown blockchain error: Unknown format '9392454456', attempted to normalize to '0x9392454456'
+WARNING 2026-03-30 11:01:14,524 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:01:15,310 logging_service No logs found for batch 22
+INFO 2026-03-30 11:08:59,612 logging_service Created batch 26 with 10 logs
+INFO 2026-03-30 11:09:01,089 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 11:09:01,337 logging_service Batch 26 submission failed: Unknown blockchain error: Unknown format '9392454457', attempted to normalize to '0x9392454457'
+INFO 2026-03-30 11:10:56,484 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:11:09,010 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:11:12,990 blockchain_service Connected to Polygon Amoy
+WARNING 2026-03-30 11:11:40,875 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:11:41,591 logging_service No logs found for batch 22
+WARNING 2026-03-30 11:11:56,311 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:11:57,096 logging_service No logs found for batch 22
+INFO 2026-03-30 11:12:07,477 blockchain_service Connected to Polygon Amoy
+WARNING 2026-03-30 11:12:32,726 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:12:33,483 logging_service No logs found for batch 22
+INFO 2026-03-30 11:12:52,412 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-30 11:13:00,486 logging_service Created batch 27 with 10 logs
+INFO 2026-03-30 11:13:01,517 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 11:13:01,761 logging_service Batch 27 submission failed: Unknown blockchain error: Unknown format '9392454457', attempted to normalize to '0x9392454457'
+WARNING 2026-03-30 11:13:30,304 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:13:37,266 logging_service No logs found for batch 23
+WARNING 2026-03-30 11:14:03,817 logging_service No logs found for batch 23
+ERROR 2026-03-30 14:29:31,158 logging_service Failed to log activity: could not translate host name "aws-1-us-east-2.pooler.supabase.com" to address: Name or service not known
+
+ERROR 2026-03-30 14:29:34,462 logging_service Failed to log activity: could not translate host name "aws-1-us-east-2.pooler.supabase.com" to address: Name or service not known
+
+ERROR 2026-03-30 14:29:34,462 logging_service Failed to log activity: could not translate host name "aws-1-us-east-2.pooler.supabase.com" to address: Name or service not known
+
+ERROR 2026-03-30 14:30:09,320 logging_service Failed to log activity: connection to server at "aws-1-us-east-2.pooler.supabase.com" (13.58.13.125), port 5432 failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+
+INFO 2026-03-30 14:38:19,800 logging_service Created batch 28 with 10 logs
+INFO 2026-03-30 14:38:21,042 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 14:38:21,307 logging_service Batch 28 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-30 15:42:34,940 logging_service Created batch 29 with 10 logs
+INFO 2026-03-30 15:42:36,502 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 15:42:36,863 logging_service Batch 29 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-30 16:24:27,476 logging_service Created batch 30 with 10 logs
+INFO 2026-03-30 16:24:28,934 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 16:24:29,200 logging_service Batch 30 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-30 16:35:18,262 logging_service Created batch 31 with 10 logs
+INFO 2026-03-30 16:35:19,756 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-30 16:35:20,018 logging_service Batch 31 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 10:23:33,572 logging_service Created batch 32 with 10 logs
+INFO 2026-03-31 10:23:35,477 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 10:23:35,786 logging_service Batch 32 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 10:36:43,172 logging_service Created batch 33 with 10 logs
+INFO 2026-03-31 10:36:44,706 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 10:36:45,012 logging_service Batch 33 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 11:22:13,203 logging_service Created batch 34 with 10 logs
+INFO 2026-03-31 11:22:14,110 logging_service Created batch 35 with 10 logs
+INFO 2026-03-31 11:22:14,535 logging_service Created batch 36 with 10 logs
+INFO 2026-03-31 11:22:14,597 logging_service Created batch 37 with 10 logs
+INFO 2026-03-31 11:22:16,089 blockchain_service Connected to Polygon Amoy
+INFO 2026-03-31 11:22:16,705 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 11:22:16,977 logging_service Batch 35 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 11:22:17,180 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 11:22:17,195 logging_service Batch 34 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 11:22:17,224 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 11:22:17,446 logging_service Batch 36 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+ERROR 2026-03-31 11:22:17,498 logging_service Batch 37 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-03-31 11:24:49,541 logging_service Created batch 38 with 10 logs
+INFO 2026-03-31 11:24:50,793 blockchain_service Connected to Polygon Amoy
+ERROR 2026-03-31 11:24:51,078 logging_service Batch 38 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-04-01 13:53:42,039 logging_service Created batch 39 with 10 logs
+INFO 2026-04-01 13:53:43,792 blockchain_service Connected to Polygon Amoy
+ERROR 2026-04-01 13:53:44,089 logging_service Batch 39 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-04-01 14:16:21,274 logging_service Created batch 40 with 10 logs
+INFO 2026-04-01 14:16:22,589 blockchain_service Connected to Polygon Amoy
+ERROR 2026-04-01 14:16:22,840 logging_service Batch 40 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-04-06 20:53:01,206 logging_service Created batch 41 with 10 logs
+INFO 2026-04-06 20:53:02,695 blockchain_service Connected to Polygon Amoy
+ERROR 2026-04-06 20:53:02,968 logging_service Batch 41 submission failed: Unknown blockchain error: Unknown format '9392454459', attempted to normalize to '0x9392454459'
+INFO 2026-04-06 21:16:30,189 blockchain_service Connected to Polygon Amoy
+INFO 2026-04-06 21:16:44,980 blockchain_service Connected to Polygon Amoy
+INFO 2026-04-06 21:16:50,450 blockchain_service Connected to Polygon Amoy
+WARNING 2026-04-06 21:18:29,793 logging_service No logs found for batch 36
+WARNING 2026-04-06 21:18:38,191 logging_service No logs found for batch 36
+WARNING 2026-04-06 21:20:56,549 logging_service No logs found for batch 36
+WARNING 2026-04-06 21:21:20,962 logging_service No logs found for batch 36
+INFO 2026-04-06 21:26:05,917 logging_service Created batch 42 with 10 logs
+INFO 2026-04-06 21:26:07,071 blockchain_service Connected to Polygon Amoy
+ERROR 2026-04-06 21:26:07,343 logging_service Batch 42 submission failed: Unknown blockchain error: Unknown format '9392454450', attempted to normalize to '0x9392454450'

@@ -1,0 +1,428 @@
+{% extends 'hospital/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-shield-alt text-primary me-3" style="font-size: 2rem;"></i>
+                    <div>
+                        <h2 class="mb-0">Log Verification Dashboard</h2>
+                        <p class="text-muted mb-0">Monitor and verify system logs and blockchain integrity</p>
+                    </div>
+                </div>
+                <a href="?verify_recent=true" class="btn btn-primary">
+                    <i class="fas fa-check-double me-2"></i>Verify Recent Batches
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {% if message.tags == 'error' %}
+                <i class="fas fa-exclamation-circle me-2"></i>
+                {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {% elif message.tags == 'success' %}
+                <i class="fas fa-check-circle me-2"></i>
+                {% elif message.tags == 'info' %}
+                <i class="fas fa-info-circle me-2"></i>
+                {% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-sm rounded-lg border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title text-primary">{{ total_logs }}</h5>
+                            <p class="card-text text-muted mb-0">Total Logs</p>
+                        </div>
+                        <i class="fas fa-file-alt text-primary" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-sm rounded-lg border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title text-success">{{ total_batches }}</h5>
+                            <p class="card-text text-muted mb-0">Log Batches</p>
+                        </div>
+                        <i class="fas fa-archive text-success" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-sm rounded-lg border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title text-info">{{ verified_batches }}</h5>
+                            <p class="card-text text-muted mb-0">Verified on Blockchain</p>
+                        </div>
+                        <i class="fas fa-link text-info" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-sm rounded-lg border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title text-warning">{{ verification_percentage }}%</h5>
+                            <p class="card-text text-muted mb-0">Verification Rate</p>
+                        </div>
+                        <i class="fas fa-percentage text-warning" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Results -->
+        {% if verification_results %}
+        <div class="col-12">
+            <div class="card shadow-sm rounded-lg">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Batch Verification Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for result in verification_results %}
+                        {% if result.error %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Verification Error: {{ result.error }}
+                        </div>
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-between mb-3 p-3 border rounded">
+                            <div>
+                                <strong>Batch {{ result.batch.batch_id }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Created: {{ result.batch.created_at|date:"M d, Y H:i" }}
+                                    | Merkle Root: {{ result.batch.merkle_root|truncatechars:20 }}
+                                </small>
+                            </div>
+                            <div>
+                                {% if result.is_valid %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>Valid
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times me-1"></i>Invalid
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Log Batches -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm rounded-lg">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-archive me-2"></i>Recent Log Batches
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="px-4">Batch ID</th>
+                                    <th>Created</th>
+                                    <th>Merkle Root</th>
+                                    <th>Blockchain Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in recent_batches %}
+                                <tr>
+                                    <td class="px-4">
+                                        <strong>#{{ batch.batch_id }}</strong>
+                                    </td>
+                                    <td>
+                                        {{ batch.created_at|date:"M d, H:i" }}
+                                    </td>
+                                    <td>
+                                        <code class="small">{{ batch.merkle_root|truncatechars:20 }}...</code>
+                                    </td>
+                                    <td>
+                                        {% if batch.blockchain_tx_hash %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Verified
+                                        </span>
+                                        {% elif batch.verification_status == 'INSUFFICIENT_FUNDS' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>Insufficient Funds
+                                        </span>
+                                        {% elif batch.verification_status == 'NETWORK_ERROR' %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-wifi me-1"></i>Network Error
+                                        </span>
+                                        {% elif batch.verification_status == 'CONTRACT_ERROR' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Contract Error
+                                        </span>
+                                        {% elif batch.verification_status == 'FAILED' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Failed
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Pending
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if batch.blockchain_tx_hash %}
+                                        <a href="https://amoy.polygonscan.com/tx/{{ batch.blockchain_tx_hash }}" 
+                                           target="_blank" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                        {% elif batch.verification_status in 'INSUFFICIENT_FUNDS,NETWORK_ERROR,CONTRACT_ERROR,FAILED' %}
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                    data-bs-toggle="tooltip" title="{{ batch.error_message }}">
+                                                <i class="fas fa-exclamation-circle"></i>
+                                            </button>
+                                            <a href="{% url 'admin-retry-batch' batch.batch_id %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-redo"></i> Retry
+                                            </a>
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox me-2"></i>No log batches found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Configuration Status -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm rounded-lg">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-cog me-2"></i>Blockchain Configuration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if config %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Status</span>
+                            {% if config.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Network</span>
+                            <span class="fw-medium">{{ config.network_name }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Contract</span>
+                            <code class="small">{{ config.contract_address|truncatechars:15 }}...</code>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Gas Limit</span>
+                            <span class="fw-medium">{{ config.gas_limit|default:"Not set" }}</span>
+                        </div>
+                    </div>
+                    <a href="/admin-blockchain" class="btn btn-primary w-100">
+                        <i class="fas fa-cog me-2"></i>Configure Blockchain
+                    </a>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-exclamation-triangle text-warning mb-3" style="font-size: 2rem;"></i>
+                        <p class="text-muted mb-3">No blockchain configuration found</p>
+                        <a href="/admin-blockchain" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Setup Blockchain
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Activity Logs Summary -->
+            <div class="card shadow-sm rounded-lg mt-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Pending Logs</span>
+                            <span class="badge bg-warning">{{ pending_logs }}</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 6px;">
+                            {% widthratio pending_logs total_logs 100 as pending_percentage %}
+                            <div class="progress-bar bg-warning" style="width: {{ pending_percentage }}%"></div>
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Logs are automatically batched every 10 entries
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Logs -->
+        <div class="col-12">
+            <div class="card shadow-sm rounded-lg">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>Recent Activity Logs
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="px-4">Log ID</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Category</th>
+                                    <th>Timestamp</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recent_logs|slice:":15" %}
+                                <tr>
+                                    <td class="px-4">
+                                        <strong>#{{ log.log_id }}</strong>
+                                    </td>
+                                    <td>
+                                        {{ log.user.first_name|default:"System" }} {{ log.user.last_name|default:"" }}
+                                    </td>
+                                    <td>
+                                        {{ log.action_description|truncatechars:50 }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ log.action_category }}</span>
+                                    </td>
+                                    <td>
+                                        {{ log.timestamp|date:"M d, H:i" }}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if log.merkle_root %}
+                                        <i class="fas fa-check-circle text-success" title="Batched"></i>
+                                        {% else %}
+                                        <i class="fas fa-clock text-warning" title="Pending"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox me-2"></i>No activity logs found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.table th {
+    font-weight: 600;
+    color: #475569;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.progress {
+    border-radius: 1rem;
+}
+
+.progress-bar {
+    border-radius: 1rem;
+}
+
+code {
+    background: #f1f5f9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Bootstrap tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+    
+    // Auto-dismiss success messages after 5 seconds
+    setTimeout(function() {
+        var successAlerts = document.querySelectorAll('.alert-success');
+        successAlerts.forEach(function(alert) {
+            var bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script>
+{% endblock %}

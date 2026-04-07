@@ -1,0 +1,209 @@
+{% extends 'hospital/homebase.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    }
+    
+    .stat-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 1rem;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px);
+    }
+    
+    .feature-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 1rem;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .team-card {
+        transition: all 0.3s ease;
+        border-radius: 1rem;
+        background: white;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .team-member-img {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-gradient py-5 mb-5">
+    <div class="container py-5">
+        <div class="row justify-content-center text-center text-white py-5">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">About Our Hospital</h1>
+                <p class="lead mb-4">Providing exceptional healthcare services with cutting-edge technology and compassionate care. Our commitment is to your well-being and health.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card bg-primary bg-gradient text-white p-4 text-center h-100">
+                <i class="fas fa-user-md display-4 mb-3"></i>
+                <h3 class="h2 mb-2">50+</h3>
+                <p class="h5">Expert Doctors</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card bg-success bg-gradient text-white p-4 text-center h-100">
+                <i class="fas fa-procedures display-4 mb-3"></i>
+                <h3 class="h2 mb-2">10,000+</h3>
+                <p class="h5">Patients Served</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card bg-info bg-gradient text-white p-4 text-center h-100">
+                <i class="fas fa-hospital display-4 mb-3"></i>
+                <h3 class="h2 mb-2">15+</h3>
+                <p class="h5">Specialties</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="bg-light py-5 mb-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose Us</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card bg-white p-4 text-center h-100">
+                    <i class="fas fa-heartbeat text-primary display-5 mb-3"></i>
+                    <h4>24/7 Emergency</h4>
+                    <p class="text-muted">Round-the-clock emergency care for your peace of mind</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card bg-white p-4 text-center h-100">
+                    <i class="fas fa-user-md text-primary display-5 mb-3"></i>
+                    <h4>Expert Doctors</h4>
+                    <p class="text-muted">Highly qualified and experienced medical professionals</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card bg-white p-4 text-center h-100">
+                    <i class="fas fa-microscope text-primary display-5 mb-3"></i>
+                    <h4>Modern Equipment</h4>
+                    <p class="text-muted">State-of-the-art medical equipment and facilities</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card bg-white p-4 text-center h-100">
+                    <i class="fas fa-ambulance text-primary display-5 mb-3"></i>
+                    <h4>Fast Service</h4>
+                    <p class="text-muted">Quick and efficient medical services</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Meet Our Team</h2>
+        <p class="lead text-muted">The brilliant minds behind our healthcare innovation</p>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Team Member 1 -->
+        <div class="col-md-3">
+            <div class="team-card bg-white p-4 text-center h-100 shadow-sm">
+                <img src="{% static 'images/aakash.jpg' %}" alt="D. Aakash" class="team-member-img mb-3">
+                <h5 class="fw-bold mb-1">D. Aakash</h5>
+                <p class="text-muted mb-2">99220040051</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Member 2 -->
+        <div class="col-md-3">
+            <div class="team-card bg-white p-4 text-center h-100 shadow-sm">
+                <img src="{% static 'images/nikhil.jpg' %}" alt="G. Geethesh" class="team-member-img mb-3">
+                <h5 class="fw-bold mb-1">E. Nikhil</h5>
+                <p class="text-muted mb-2">99220040053</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Member 3 -->
+        <div class="col-md-3">
+            <div class="team-card bg-white p-4 text-center h-100 shadow-sm">
+                <img src="{% static 'images/sandhya.jpg' %}" alt="K. Surya" class="team-member-img mb-3">
+                <h5 class="fw-bold mb-1">Ch. Sandhya</h5>
+                <p class="text-muted mb-2">99220040471</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Member 4 -->
+        <div class="col-md-3">
+            <div class="team-card bg-white p-4 text-center h-100 shadow-sm">
+                <img src="{% static 'images/suhas2.jpg' %}" alt="K. Suhas" class="team-member-img mb-3">
+                <h5 class="fw-bold mb-1">K. Suhas</h5>
+                <p class="text-muted mb-2">99220040369</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-primary mx-2"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Quote -->
+    <div class="text-center mt-5">
+        <p class="lead fst-italic text-muted">
+            "Coming together is a beginning. Keeping together is progress. Working together is success."
+        </p>
+        <p class="text-muted">- Henry Ford</p>
+    </div>
+</section>
+
+<!-- Quote Section -->
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <i class="fas fa-quote-left text-primary display-4 mb-3"></i>
+                <p class="lead font-italic mb-4">"Our mission is to provide exceptional healthcare services with compassion and care, ensuring the well-being of our community."</p>
+                <p class="text-muted">- Hospital Management</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

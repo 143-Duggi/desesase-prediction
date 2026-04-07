@@ -1,0 +1,69 @@
+{% extends 'hospital/doctor_base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Appointments</h4>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Final Prescription</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a,p in appointments %}
+            <tr>
+              <td>{{ a.patientName }}</td>
+              <td>{{ a.description }}</td>
+              <td>{{ a.appointmentDate }}</td>
+              <td>
+                {% if a.status %}
+                <span class="badge bg-success">Confirmed</span>
+                {% if a.performance_record %}
+                <span class="badge bg-info text-dark ms-1">Finalized</span>
+                {% endif %}
+                {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </td>
+              <td style="min-width: 280px;">
+                {% if a.prescription %}
+                <div style="white-space: pre-line;">{{ a.prescription }}</div>
+                {% elif a.performance_record %}
+                <span class="text-muted">Appointment finalized without prescription text</span>
+                {% else %}
+                <span class="text-muted">Not finalized yet</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if a.status %}
+                <a href="{% url 'doctor-complete-appointment' a.id %}" class="btn btn-sm btn-outline-primary">
+                  {% if a.performance_record %}View{% else %}Complete{% endif %}
+                </a>
+                {% else %}
+                <a href="{% url 'doctor-approve-appointment' a.id %}" class="btn btn-sm btn-success">Approve</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">No appointments found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

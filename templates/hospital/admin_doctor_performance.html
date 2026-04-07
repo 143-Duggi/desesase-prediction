@@ -1,0 +1,94 @@
+{% extends 'hospital/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card shadow-sm rounded-lg analytics-card">
+        <div class="card-header bg-white border-0 py-3">
+            <div>
+                <h4 class="card-title mb-1"><i class="fas fa-chart-line text-success me-2"></i>Doctor Performance Analytics</h4>
+                <div class="text-muted small">Patients handled per day, diagnosis alignment against AI, and average treatment time.</div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="performance-stat">
+                        <div class="performance-label">Completed Today</div>
+                        <div class="performance-value">{{doctor_performance.summary.completed_today}}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="performance-stat">
+                        <div class="performance-label">Doctors Tracked</div>
+                        <div class="performance-value">{{doctor_performance.doctors|length}}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="performance-stat">
+                        <div class="performance-label">Avg Treatment Time</div>
+                        <div class="performance-value">{{doctor_performance.summary.avg_treatment_time}} mins</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Patients / Day</th>
+                            <th>Avg Treatment</th>
+                            <th>Completed Cases</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in doctor_performance.doctors %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{row.doctor_name}}</div>
+                                <div class="small text-muted">{{row.department}}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{row.patients_today}} today</div>
+                                <div class="small text-muted">{{row.patients_per_day}} avg/day</div>
+                            </td>
+                            <td>{{row.avg_treatment_time}} mins</td>
+                            <td>{{row.completed_cases}}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-muted">Doctor performance metrics will populate after appointments are completed.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .analytics-card:hover {
+        transform: none;
+    }
+
+    .performance-stat {
+        background: linear-gradient(135deg, #f8fafc 0%, #f0fdf4 100%);
+        border: 1px solid #dcfce7;
+        border-radius: 1rem;
+        padding: 1rem 1.1rem;
+    }
+
+    .performance-label {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .performance-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #14532d;
+    }
+</style>
+{% endblock content %}

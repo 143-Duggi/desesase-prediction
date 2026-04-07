@@ -1,0 +1,403 @@
+{% extends 'hospital/doctor_base.html' %}
+{% block content %}
+
+<style>
+  .smart-card {
+    border: 1px solid #dbeafe;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  }
+
+  .smart-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+
+  .smart-subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .smart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .medicine-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+
+  .medicine-card h6 {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+
+  .medicine-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    margin: 0 0.5rem 0.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .warning-box {
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .warning-high {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+
+  .warning-moderate {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    color: #9a3412;
+  }
+
+  .warning-low {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .smart-muted {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+</style>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-10">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Complete Appointment</h4>
+        </div>
+        <div class="card-body">
+          <div class="mb-4">
+            <p class="mb-1"><strong>Patient:</strong> {{ appointment.patientName }}</p>
+            <p class="mb-1"><strong>Description:</strong> {{ appointment.description }}</p>
+            <p class="mb-0"><strong>Date:</strong> {{ appointment.appointmentDate }}</p>
+          </div>
+          {% if latest_prediction %}
+          <div class="alert alert-secondary">
+            <strong>Latest Prediction:</strong> {{ latest_prediction }}
+          </div>
+          {% endif %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-4">
+              <div class="col-lg-6">
+                <div class="mb-3">
+                  <label class="form-label">Doctor Diagnosis</label>
+                  <input type="text" id="doctorDiagnosis" name="doctor_diagnosis" class="form-control" value="{{ appointment.diagnosis }}" {% if already_completed %}readonly{% else %}required{% endif %}>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Prescription</label>
+                  <textarea id="prescriptionField" name="prescription" class="form-control" rows="10" {% if already_completed %}readonly{% endif %}>{{ appointment.prescription }}</textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Consultation Notes</label>
+                  <textarea name="consultation_notes" class="form-control" rows="5" {% if already_completed %}readonly{% endif %}>{{ appointment.consultation_notes }}</textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Treatment Time in Minutes</label>
+                  <input type="number" name="treatment_minutes" class="form-control" min="1" {% if already_completed %}readonly{% else %}required{% endif %}>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="card smart-card h-100">
+                  <div class="card-body">
+                    <div class="smart-title">
+                      <i class="fas fa-pills"></i>
+                      <span>Smart Prescription System</span>
+                    </div>
+                    <p class="smart-subtitle">
+                      Auto-suggest medicines, surface interaction warnings, and estimate dose guidance before you finalize the prescription.
+                    </p>
+
+                    <div class="smart-grid mb-3">
+                      <div>
+                        <label class="form-label">Medicine Search</label>
+                        <input type="text" id="medicineQuery" class="form-control" placeholder="e.g. fever, cough, amoxicillin">
+                      </div>
+                      <div>
+                        <label class="form-label">Patient Weight (kg)</label>
+                        <input type="number" id="patientWeight" class="form-control" min="1" step="0.1" placeholder="Optional for dose guidance">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Known Allergies</label>
+                      <input type="text" id="allergyInput" class="form-control" placeholder="Comma separated, e.g. penicillin, aspirin">
+                    </div>
+
+                    {% if not already_completed %}
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                      <button type="button" id="fetchPrescriptionSupport" class="btn btn-primary">
+                        <i class="fas fa-stethoscope me-2"></i>Analyze Medicines
+                      </button>
+                      <button type="button" id="appendPrescription" class="btn btn-outline-primary">
+                        <i class="fas fa-file-medical me-2"></i>Insert Into Prescription
+                      </button>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Selected Medicines</h6>
+                        <span class="smart-muted" id="selectionCount">0 selected</span>
+                      </div>
+                      <div id="selectedMedicines" class="smart-muted">No medicines selected yet.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <h6>Interaction Warnings</h6>
+                      <div id="interactionWarnings" class="smart-muted">No active warnings.</div>
+                    </div>
+
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Suggested Medicines</h6>
+                        <span class="smart-muted" id="supportSource"></span>
+                      </div>
+                      <div id="medicineSuggestions" class="smart-muted">Search by diagnosis or medicine name to begin.</div>
+                      <div id="supportDisclaimer" class="smart-muted mt-2"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% if not already_completed %}
+            <button type="submit" class="btn btn-primary mt-4">Complete Appointment</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not already_completed %}
+<script>
+  (function () {
+    const selectedMedicines = new Map();
+    let latestSuggestions = [];
+
+    const diagnosisField = document.getElementById('doctorDiagnosis');
+    const prescriptionField = document.getElementById('prescriptionField');
+    const queryField = document.getElementById('medicineQuery');
+    const weightField = document.getElementById('patientWeight');
+    const allergyField = document.getElementById('allergyInput');
+    const suggestionsNode = document.getElementById('medicineSuggestions');
+    const warningsNode = document.getElementById('interactionWarnings');
+    const selectedNode = document.getElementById('selectedMedicines');
+    const sourceNode = document.getElementById('supportSource');
+    const disclaimerNode = document.getElementById('supportDisclaimer');
+    const selectionCountNode = document.getElementById('selectionCount');
+
+    function getCsrfToken() {
+      const hiddenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      if (hiddenInput && hiddenInput.value) {
+        return hiddenInput.value;
+      }
+
+      const value = `; ${document.cookie}`;
+      const parts = value.split('; csrftoken=');
+      if (parts.length === 2) {
+        return parts.pop().split(';').shift();
+      }
+      return '';
+    }
+
+    function severityClass(severity) {
+      if (severity === 'high') return 'warning-high';
+      if (severity === 'moderate') return 'warning-moderate';
+      return 'warning-low';
+    }
+
+    function parseAllergies() {
+      return allergyField.value
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function renderSelectedMedicines() {
+      const items = Array.from(selectedMedicines.values());
+      selectionCountNode.textContent = `${items.length} selected`;
+
+      if (!items.length) {
+        selectedNode.innerHTML = '<span class="smart-muted">No medicines selected yet.</span>';
+        return;
+      }
+
+      selectedNode.innerHTML = items.map(item => `
+        <span class="medicine-chip">
+          <span>${item.name}</span>
+          <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none remove-medicine" data-id="${item.id}">remove</button>
+        </span>
+      `).join('');
+
+      selectedNode.querySelectorAll('.remove-medicine').forEach(button => {
+        button.addEventListener('click', async () => {
+          selectedMedicines.delete(button.dataset.id);
+          renderSelectedMedicines();
+          await fetchSupport();
+        });
+      });
+    }
+
+    function renderWarnings(warnings) {
+      if (!warnings.length) {
+        warningsNode.innerHTML = '<span class="smart-muted">No active warnings.</span>';
+        return;
+      }
+
+      warningsNode.innerHTML = warnings.map(warning => `
+        <div class="warning-box ${severityClass(warning.severity)}">
+          <strong>${warning.title}</strong><br>
+          <span>${warning.message}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderSuggestions(suggestions) {
+      latestSuggestions = suggestions;
+      if (!suggestions.length) {
+        suggestionsNode.innerHTML = '<span class="smart-muted">No medicines matched this search.</span>';
+        return;
+      }
+
+      suggestionsNode.innerHTML = suggestions.map(item => `
+        <div class="medicine-card mb-3">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <h6>${item.name}</h6>
+              <div class="smart-muted">${item.generic_name || 'Generic name not provided'}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary add-medicine" data-id="${item.id}">
+              Add
+            </button>
+          </div>
+          <div class="smart-muted mt-2">${item.reason || ''}</div>
+          <div class="mt-2"><strong>Use for:</strong> ${(item.indications || []).join(', ') || 'General review'}</div>
+          <div class="mt-2"><strong>Strengths:</strong> ${(item.strengths || []).join(', ') || 'Not listed'}</div>
+          <div class="mt-2"><strong>Dosage:</strong> ${item.dosage_guidance || 'No dose guidance available.'}</div>
+          ${(item.cautions || []).length ? `<div class="mt-2"><strong>Cautions:</strong> ${item.cautions.join(', ')}</div>` : ''}
+        </div>
+      `).join('');
+
+      suggestionsNode.querySelectorAll('.add-medicine').forEach(button => {
+        button.addEventListener('click', async () => {
+          const item = latestSuggestions.find(entry => entry.id === button.dataset.id);
+          if (!item) return;
+          selectedMedicines.set(item.id, item);
+          renderSelectedMedicines();
+          await fetchSupport();
+        });
+      });
+    }
+
+    function buildPrescriptionText() {
+      const items = Array.from(selectedMedicines.values());
+      if (!items.length) {
+        return '';
+      }
+
+      const lines = ['Smart Prescription Recommendations:'];
+      items.forEach((item, index) => {
+        lines.push(`${index + 1}. ${item.name}${item.generic_name ? ` (${item.generic_name})` : ''} - ${item.dosage_guidance || 'Review dose manually.'}`);
+      });
+      return lines.join('\n');
+    }
+
+    async function fetchSupport() {
+      const selectedIds = Array.from(selectedMedicines.keys());
+      const payload = {
+        query: queryField.value.trim(),
+        diagnosis: diagnosisField.value.trim(),
+        patient_weight_kg: weightField.value.trim(),
+        allergies: parseAllergies(),
+        selected_medicines: selectedIds
+      };
+
+      if (!payload.query && !payload.diagnosis && !selectedIds.length) {
+        suggestionsNode.innerHTML = '<span class="smart-muted">Search by diagnosis or medicine name to begin.</span>';
+        renderWarnings([]);
+        sourceNode.textContent = '';
+        disclaimerNode.textContent = '';
+        return;
+      }
+
+      suggestionsNode.innerHTML = '<span class="smart-muted">Loading support...</span>';
+      disclaimerNode.textContent = '';
+
+      try {
+        const response = await fetch("{% url 'smart-prescription-api' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (parseError) {
+          throw new Error('The smart prescription service returned an unexpected response.');
+        }
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Unable to fetch prescription support.');
+        }
+
+        sourceNode.textContent = data.source === 'external-api' ? 'External drug API' : 'Local drug reference';
+        disclaimerNode.textContent = data.disclaimer || '';
+        renderSuggestions(data.suggestions || []);
+        renderWarnings(data.warnings || []);
+      } catch (error) {
+        suggestionsNode.innerHTML = `<div class="warning-box warning-moderate">${error.message}</div>`;
+        renderWarnings([]);
+        sourceNode.textContent = '';
+        disclaimerNode.textContent = '';
+      }
+    }
+
+    document.getElementById('fetchPrescriptionSupport').addEventListener('click', fetchSupport);
+    document.getElementById('appendPrescription').addEventListener('click', () => {
+      const smartText = buildPrescriptionText();
+      if (!smartText) {
+        return;
+      }
+
+      const existing = prescriptionField.value.trim();
+      prescriptionField.value = existing ? `${existing}\n\n${smartText}` : smartText;
+    });
+
+    renderSelectedMedicines();
+  })();
+</script>
+{% endif %}
+
+{% endblock content %}

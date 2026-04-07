@@ -1,0 +1,27 @@
+{% extends 'hospital/doctor_base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h4>View Appointments</h4>
+          <p class="text-muted">See the appointments assigned to you.</p>
+          <a href="{% url 'doctor-view-appointment' %}" class="btn btn-primary">Open Appointments</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h4>Delete Appointment</h4>
+          <p class="text-muted">Remove appointments that are no longer needed.</p>
+          <a href="{% url 'doctor-delete-appointment' %}" class="btn btn-outline-danger">Manage Deletions</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

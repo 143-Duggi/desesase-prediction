@@ -1,0 +1,35 @@
+{% extends 'hospital/admin_base.html' %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Add Appointment</h4>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              {% render_field appointmentForm.description class="form-control" placeholder="Appointment description" %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Doctor</label>
+              {% render_field appointmentForm.doctorId class="form-control" %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Patient</label>
+              {% render_field appointmentForm.patientId class="form-control" %}
+            </div>
+            <button type="submit" class="btn btn-primary">Save Appointment</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

@@ -1,4 +1,4 @@
-# Disease Prediction System 🏥
+# SECURE HEALTH CARE SYSTEM USING BLOCKCHAIN TECHNOLOGY 🏥
 
 ## Description
 Predicts diseases based on user symptoms using Machine Learning.
